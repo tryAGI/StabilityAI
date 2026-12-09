@@ -37,6 +37,12 @@ namespace StabilityAI
         public required global::System.Collections.Generic.IList<string> Errors { get; set; }
 
         /// <summary>
+        /// Structured context for the error, present only where an operation documents it.
+        /// </summary>
+        [global::System.Text.Json.Serialization.JsonPropertyName("details")]
+        public object? Details { get; set; }
+
+        /// <summary>
         /// Additional properties that are not explicitly defined in the schema
         /// </summary>
         [global::System.Text.Json.Serialization.JsonExtensionData]
@@ -58,17 +64,22 @@ namespace StabilityAI
         /// One or more error messages indicating what went wrong.<br/>
         /// Example: [some-field: is required]
         /// </param>
+        /// <param name="details">
+        /// Structured context for the error, present only where an operation documents it.
+        /// </param>
 #if NET7_0_OR_GREATER
         [global::System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
 #endif
         public Error(
             string id,
             string name,
-            global::System.Collections.Generic.IList<string> errors)
+            global::System.Collections.Generic.IList<string> errors,
+            object? details)
         {
             this.Id = id ?? throw new global::System.ArgumentNullException(nameof(id));
             this.Name = name ?? throw new global::System.ArgumentNullException(nameof(name));
             this.Errors = errors ?? throw new global::System.ArgumentNullException(nameof(errors));
+            this.Details = details;
         }
 
         /// <summary>
