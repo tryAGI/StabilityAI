@@ -37,6 +37,12 @@ namespace StabilityAI
         public required global::System.Collections.Generic.IList<string> Errors { get; set; }
 
         /// <summary>
+        /// Structured context for the error, present only where an operation documents it.
+        /// </summary>
+        [global::System.Text.Json.Serialization.JsonPropertyName("details")]
+        public object? Details { get; set; }
+
+        /// <summary>
         /// Additional properties that are not explicitly defined in the schema
         /// </summary>
         [global::System.Text.Json.Serialization.JsonExtensionData]
@@ -58,17 +64,22 @@ namespace StabilityAI
         /// Our content moderation system has flagged some part of your request and subsequently denied it.  You were not charged for this request.  While this may at times be frustrating, it is necessary to maintain the integrity of our platform and ensure a safe experience for all users.<br/>
         /// If you would like to provide feedback, please use the [Support Form](https://kb.stability.ai/knowledge-base/kb-tickets/new).
         /// </param>
+        /// <param name="details">
+        /// Structured context for the error, present only where an operation documents it.
+        /// </param>
 #if NET7_0_OR_GREATER
         [global::System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
 #endif
         public ContentModerationResponse(
             string id,
             global::System.Collections.Generic.IList<string> errors,
-            global::StabilityAI.ContentModerationResponseName name)
+            global::StabilityAI.ContentModerationResponseName name,
+            object? details)
         {
             this.Id = id ?? throw new global::System.ArgumentNullException(nameof(id));
             this.Name = name;
             this.Errors = errors ?? throw new global::System.ArgumentNullException(nameof(errors));
+            this.Details = details;
         }
 
         /// <summary>

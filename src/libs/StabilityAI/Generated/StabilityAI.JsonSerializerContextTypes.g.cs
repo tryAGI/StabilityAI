@@ -58,167 +58,167 @@ namespace StabilityAI
         /// <summary>
         ///
         /// </summary>
-        public double? Type5 { get; set; }
+        public object? Type5 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.ClipGuidancePreset? Type6 { get; set; }
+        public double? Type6 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public int? Type7 { get; set; }
+        public global::StabilityAI.ClipGuidancePreset? Type7 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.Sampler? Type8 { get; set; }
+        public int? Type8 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.TextPrompt? Type9 { get; set; }
+        public global::StabilityAI.Sampler? Type9 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public float? Type10 { get; set; }
+        public global::StabilityAI.TextPrompt? Type10 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::System.Collections.Generic.IList<global::StabilityAI.TextPrompt>? Type11 { get; set; }
+        public float? Type11 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public byte[]? Type12 { get; set; }
+        public global::System.Collections.Generic.IList<global::StabilityAI.TextPrompt>? Type12 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.InitImageMode? Type13 { get; set; }
+        public byte[]? Type13 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.GenerationRequestOptionalParams? Type14 { get; set; }
+        public global::StabilityAI.InitImageMode? Type14 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.UpscaleImageRequestBody? Type15 { get; set; }
+        public global::StabilityAI.GenerationRequestOptionalParams? Type15 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.ImageToImageRequestBody? Type16 { get; set; }
+        public global::StabilityAI.UpscaleImageRequestBody? Type16 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.ImageToImageRequestBodyDiscriminator? Type17 { get; set; }
+        public global::StabilityAI.ImageToImageRequestBody? Type17 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.ImageToImageRequestBodyDiscriminatorInitImageMode? Type18 { get; set; }
+        public global::StabilityAI.ImageToImageRequestBodyDiscriminator? Type18 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.ImageToImageUsingImageStrengthRequestBody? Type19 { get; set; }
+        public global::StabilityAI.ImageToImageRequestBodyDiscriminatorInitImageMode? Type19 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.ImageToImageUsingImageStrengthRequestBodyVariant1? Type20 { get; set; }
+        public global::StabilityAI.ImageToImageUsingImageStrengthRequestBody? Type20 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.ImageToImageUsingStepScheduleRequestBody? Type21 { get; set; }
+        public global::StabilityAI.ImageToImageUsingImageStrengthRequestBodyVariant1? Type21 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.ImageToImageUsingStepScheduleRequestBodyVariant1? Type22 { get; set; }
+        public global::StabilityAI.ImageToImageUsingStepScheduleRequestBody? Type22 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.MaskingRequestBody? Type23 { get; set; }
+        public global::StabilityAI.ImageToImageUsingStepScheduleRequestBodyVariant1? Type23 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.MaskingRequestBodyDiscriminator? Type24 { get; set; }
+        public global::StabilityAI.MaskingRequestBody? Type24 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.MaskingRequestBodyDiscriminatorMaskSource? Type25 { get; set; }
+        public global::StabilityAI.MaskingRequestBodyDiscriminator? Type25 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.MaskingUsingMaskImageRequestBody? Type26 { get; set; }
+        public global::StabilityAI.MaskingRequestBodyDiscriminatorMaskSource? Type26 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.MaskingUsingMaskImageRequestBodyVariant1? Type27 { get; set; }
+        public global::StabilityAI.MaskingUsingMaskImageRequestBody? Type27 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.MaskingUsingInitImageAlphaRequestBody? Type28 { get; set; }
+        public global::StabilityAI.MaskingUsingMaskImageRequestBodyVariant1? Type28 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.MaskingUsingInitImageAlphaRequestBodyVariant1? Type29 { get; set; }
+        public global::StabilityAI.MaskingUsingInitImageAlphaRequestBody? Type29 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.TextToImageRequestBody? Type30 { get; set; }
+        public global::StabilityAI.MaskingUsingInitImageAlphaRequestBodyVariant1? Type30 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.TextToImageRequestBodyVariant1? Type31 { get; set; }
+        public global::StabilityAI.TextToImageRequestBody? Type31 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.AccountResponseBody? Type32 { get; set; }
+        public global::StabilityAI.TextToImageRequestBodyVariant1? Type32 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::System.Collections.Generic.IList<global::StabilityAI.OrganizationMembership>? Type33 { get; set; }
+        public global::StabilityAI.AccountResponseBody? Type33 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.OrganizationMembership? Type34 { get; set; }
+        public global::System.Collections.Generic.IList<global::StabilityAI.OrganizationMembership>? Type34 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.BalanceResponseBody? Type35 { get; set; }
+        public global::StabilityAI.OrganizationMembership? Type35 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::System.Collections.Generic.IList<global::StabilityAI.Engine>? Type36 { get; set; }
+        public global::StabilityAI.BalanceResponseBody? Type36 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.FinishReason? Type37 { get; set; }
+        public global::System.Collections.Generic.IList<global::StabilityAI.Engine>? Type37 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.Image? Type38 { get; set; }
+        public global::StabilityAI.FinishReason? Type38 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.ImageFinishReason? Type39 { get; set; }
+        public global::StabilityAI.Image? Type39 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public bool? Type40 { get; set; }
+        public global::StabilityAI.ImageFinishReason? Type40 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.ContentModerationResponse? Type41 { get; set; }
+        public bool? Type41 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.ContentModerationResponseName? Type42 { get; set; }
+        public global::StabilityAI.ContentModerationResponse? Type42 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.ImageJSONResponse? Type43 { get; set; }
+        public global::StabilityAI.ContentModerationResponseName? Type43 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.AllOf<double?, object>? Type44 { get; set; }
+        public global::StabilityAI.ImageJSONResponse? Type44 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public object? Type45 { get; set; }
+        public global::StabilityAI.AllOf<double?, object>? Type45 { get; set; }
         /// <summary>
         ///
         /// </summary>

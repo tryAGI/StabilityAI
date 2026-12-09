@@ -783,6 +783,7 @@
     },
     "/v2alpha/generation/stable-image/upscale": {
       "post": {
+        "x-sunset": true,
         "tags": [
           "v2alpha/generation"
         ],
@@ -881,6 +882,7 @@
     },
     "/v2alpha/generation/stable-image/upscale/result/{id}": {
       "get": {
+        "x-sunset": true,
         "tags": [
           "v2alpha/generation"
         ],
@@ -1052,6 +1054,7 @@
     },
     "/v2alpha/generation/stable-image/inpaint": {
       "post": {
+        "x-sunset": true,
         "tags": [
           "v2alpha/generation"
         ],
@@ -1131,6 +1134,7 @@
     },
     "/v2beta/3d/stable-fast-3d": {
       "post": {
+        "x-sunset": true,
         "tags": [
           "3D"
         ],
@@ -1242,6 +1246,7 @@
     },
     "/v2beta/3d/stable-point-aware-3d": {
       "post": {
+        "x-sunset": true,
         "tags": [
           "3D"
         ],
@@ -2411,6 +2416,7 @@
     },
     "/v2beta/stable-image/upscale/conservative": {
       "post": {
+        "x-sunset": true,
         "tags": [
           "Upscale"
         ],
@@ -2517,6 +2523,7 @@
     },
     "/v2beta/stable-image/upscale/creative": {
       "post": {
+        "x-sunset": true,
         "tags": [
           "Upscale"
         ],
@@ -2642,6 +2649,7 @@
     },
     "/v2beta/stable-image/upscale/creative/result/{id}": {
       "get": {
+        "x-sunset": true,
         "tags": [],
         "summary": "Fetch Creative Upscale result",
         "description": "Fetch the result of an upscale generation by ID. \n\nMake sure to use the same API key to fetch the generation result that you used to create the generation, \notherwise you will receive a `404` response.\n\n### How to use\nPlease invoke this endpoint with a `GET` request.\n\nThe headers of the request must include an API key in the `authorization` field and the ID\nof your generation must be in the path.\n\n### How is progress reported?\nYour generation is either `in-progress` (i.e. status code `202`) or it is complete (i.e. status code `200`). \nWe may add more fine-grained progress reporting in the future (e.g. a numerical progress).\n\n### How long are results stored?\nResults are stored for 24 hours after generation. After that, the results are deleted.",
@@ -2806,6 +2814,7 @@
     },
     "/v2beta/stable-image/upscale/fast": {
       "post": {
+        "x-sunset": true,
         "tags": [
           "Upscale"
         ],
@@ -2899,6 +2908,7 @@
     },
     "/v2beta/stable-image/edit/erase": {
       "post": {
+        "x-sunset": true,
         "tags": [
           "Edit"
         ],
@@ -3084,6 +3094,7 @@
     },
     "/v2beta/stable-image/edit/inpaint": {
       "post": {
+        "x-sunset": true,
         "tags": [
           "Edit"
         ],
@@ -3203,6 +3214,7 @@
     },
     "/v2beta/stable-image/edit/outpaint": {
       "post": {
+        "x-sunset": true,
         "tags": [
           "Edit"
         ],
@@ -3426,6 +3438,7 @@
     },
     "/v2beta/stable-image/edit/search-and-replace": {
       "post": {
+        "x-sunset": true,
         "tags": [
           "Edit"
         ],
@@ -3624,6 +3637,7 @@
     },
     "/v2beta/stable-image/edit/search-and-recolor": {
       "post": {
+        "x-sunset": true,
         "tags": [
           "Edit"
         ],
@@ -3822,6 +3836,7 @@
     },
     "/v2beta/stable-image/edit/remove-background": {
       "post": {
+        "x-sunset": true,
         "tags": [
           "Edit"
         ],
@@ -3970,6 +3985,7 @@
     },
     "/v2beta/stable-image/edit/replace-background-and-relight": {
       "post": {
+        "x-sunset": true,
         "tags": [
           "Edit"
         ],
@@ -4135,6 +4151,7 @@
     },
     "/v2beta/stable-image/generate/ultra": {
       "post": {
+        "x-sunset": true,
         "tags": [
           "Generate"
         ],
@@ -4327,6 +4344,7 @@
     },
     "/v2beta/stable-image/generate/core": {
       "post": {
+        "x-sunset": true,
         "tags": [
           "Generate"
         ],
@@ -4426,6 +4444,7 @@
     },
     "/v2beta/stable-image/generate/sd3": {
       "post": {
+        "x-sunset": true,
         "tags": [
           "Generate"
         ],
@@ -4592,6 +4611,7 @@
     },
     "/v2beta/stable-image/control/sketch": {
       "post": {
+        "x-sunset": true,
         "tags": [
           "Control"
         ],
@@ -4705,6 +4725,7 @@
     },
     "/v2beta/stable-image/control/structure": {
       "post": {
+        "x-sunset": true,
         "tags": [
           "Control"
         ],
@@ -4818,6 +4839,7 @@
     },
     "/v2beta/stable-image/control/style": {
       "post": {
+        "x-sunset": true,
         "tags": [
           "Control"
         ],
@@ -4934,6 +4956,7 @@
     },
     "/v2beta/stable-image/control/style-transfer": {
       "post": {
+        "x-sunset": true,
         "tags": [
           "Control"
         ],
@@ -5131,6 +5154,11 @@
             "example": [
               "some-field: is required"
             ]
+          },
+          "details": {
+            "type": "object",
+            "additionalProperties": {},
+            "description": "Structured context for the error, present only where an operation documents it."
           }
         },
         "required": [
@@ -5821,6 +5849,11 @@
             "example": [
               "some-field: is required"
             ]
+          },
+          "details": {
+            "type": "object",
+            "additionalProperties": {},
+            "description": "Structured context for the error, present only where an operation documents it."
           }
         },
         "required": [
