@@ -1918,7 +1918,7 @@
           "Stable Audio"
         ],
         "summary": "Text-to-Audio",
-        "description": "Stable Audio transforms existing audio samples into new high-quality compositions up to six minutes\nlong at 44.1kHz stereo using text instructions.\n\n### Try it out\nClick **Try it** to test this endpoint with your API key, or try Stable Audio for free at\n[stableaudio.com](https://stableaudio.com).\n\nThis endpoint is asynchronous — it returns a generation `id` immediately (HTTP 202).\nPoll `GET /v2beta/audio/results/{id}` to retrieve the result.\n\n### Credits\n\n**Stable Audio 3.0**\n\nFlat rate of 8 credits per successful generation.\n\nAs always, you will not be charged for failed generations.",
+        "description": "Stable Audio transforms existing audio samples into new high-quality compositions up to six minutes\nlong at 44.1kHz stereo using text instructions.\n\n### Try it out\nClick **Try it** to test this endpoint with your API key, or try Stable Audio for free at\n[stableaudio.com](https://stableaudio.com).\n\nThis endpoint is asynchronous — it returns a generation `id` immediately (HTTP 202).\nPoll `GET /v2beta/audio/results/{id}` to retrieve the result.\n\n### Credits\n\n**Stable Audio 3.0**\n\nFlat rate of 8 credits per successful generation.\n\nEach Signature Model in `fine_tunes` adds 2 credits.\n\nAs always, you will not be charged for failed generations.",
         "x-codeSamples": [
           {
             "lang": "python",
@@ -2000,6 +2000,43 @@
                     ],
                     "default": "mp3",
                     "description": "Dictates the `content-type` of the generated audio."
+                  },
+                  "fine_tunes": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "description": "The ID of the Signature Model."
+                        },
+                        "strength": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 2,
+                          "default": 1,
+                          "description": "How much the generated audio is influenced by this Signature Model, from 0 to 2."
+                        }
+                      },
+                      "required": [
+                        "id"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 1,
+                    "maxItems": 14,
+                    "description": "The Signature Models to apply to the generation, as a JSON array of up to\n14 items, each with its own `strength` (default 1). Each must be a\nfinalized Signature Model. They are applied in the order listed, so the same\nSignature Models in a different order give different audio. If any Signature Model\ncan't be used, the whole request fails. Each Signature Model adds 2 credits to the\ngeneration.",
+                    "example": [
+                      {
+                        "id": "00000000-0000-0000-0000-000000000000",
+                        "strength": 0.8
+                      },
+                      {
+                        "id": "11111111-1111-1111-1111-111111111111",
+                        "strength": 1.2
+                      }
+                    ]
                   }
                 },
                 "required": [
@@ -2026,6 +2063,16 @@
           "403": {
             "$ref": "#/components/responses/ContentModerated"
           },
+          "404": {
+            "description": "A Signature Model in `fine_tunes` doesn't exist or isn't finalized. The error\nnames it by position: `fine_tunes.0` is the first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "422": {
             "$ref": "#/components/responses/AudioClassificationFailed"
           },
@@ -2044,7 +2091,7 @@
           "Stable Audio"
         ],
         "summary": "Audio-to-Audio",
-        "description": "Stable Audio transforms existing audio samples into new high-quality compositions up to six minutes\nlong at 44.1kHz stereo using text instructions. Discover techniques for sample transformation in our\n[Audio to Audio Guide](https://www.stableaudio.com/user-guide/audio-to-audio) to maximize creative control.\nRead more about the model capabilities [here](https://stability.ai/news-updates).\n\n### Try it out\nClick **Try it** to test this endpoint with your API key, or try Stable Audio for free at\n[stableaudio.com](https://stableaudio.com).\n\nThis endpoint is asynchronous — it returns a generation `id` immediately (HTTP 202).\nPoll `GET /v2beta/audio/results/{id}` to retrieve the result.\n\n> **Note:**\n> - We do not allow copyrighted content to be uploaded to our platform.\n> - Maximum request size is 100Mb.\n\n### Credits\n\n**Stable Audio 3.0**\n\nFlat rate of 8 credits per successful generation.\n\nAs always, you will not be charged for failed generations.",
+        "description": "Stable Audio transforms existing audio samples into new high-quality compositions up to six minutes\nlong at 44.1kHz stereo using text instructions. Discover techniques for sample transformation in our\n[Audio to Audio Guide](https://www.stableaudio.com/user-guide/audio-to-audio) to maximize creative control.\nRead more about the model capabilities [here](https://stability.ai/news-updates).\n\n### Try it out\nClick **Try it** to test this endpoint with your API key, or try Stable Audio for free at\n[stableaudio.com](https://stableaudio.com).\n\nThis endpoint is asynchronous — it returns a generation `id` immediately (HTTP 202).\nPoll `GET /v2beta/audio/results/{id}` to retrieve the result.\n\n> **Note:**\n> - We do not allow copyrighted content to be uploaded to our platform.\n> - Maximum request size is 100Mb.\n\n### Credits\n\n**Stable Audio 3.0**\n\nFlat rate of 8 credits per successful generation.\n\nEach Signature Model in `fine_tunes` adds 2 credits.\n\nAs always, you will not be charged for failed generations.",
         "x-codeSamples": [
           {
             "lang": "python",
@@ -2134,6 +2181,43 @@
                     "default": 1,
                     "description": "Sometimes referred to as _denoising_, this parameter controls how much influence the\n`audio` parameter has on the generated audio.\nA value of 0 would yield audio that is identical to the input.\nA value of 1 would be as if you passed in no audio at all."
                   },
+                  "fine_tunes": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "description": "The ID of the Signature Model."
+                        },
+                        "strength": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 2,
+                          "default": 1,
+                          "description": "How much the generated audio is influenced by this Signature Model, from 0 to 2."
+                        }
+                      },
+                      "required": [
+                        "id"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 1,
+                    "maxItems": 14,
+                    "description": "The Signature Models to apply to the generation, as a JSON array of up to\n14 items, each with its own `strength` (default 1). Each must be a\nfinalized Signature Model. They are applied in the order listed, so the same\nSignature Models in a different order give different audio. If any Signature Model\ncan't be used, the whole request fails. Each Signature Model adds 2 credits to the\ngeneration.\n\nSend `fine_tunes` before `audio`: fields after the audio file are ignored.",
+                    "example": [
+                      {
+                        "id": "00000000-0000-0000-0000-000000000000",
+                        "strength": 0.8
+                      },
+                      {
+                        "id": "11111111-1111-1111-1111-111111111111",
+                        "strength": 1.2
+                      }
+                    ]
+                  },
                   "audio": {
                     "type": "string",
                     "description": "The audio to be used as the starting point for the generation.\n\nSupported Formats:\n- mp3\n- wav\n\nValidation Rule:\n- Audio must be between 6 and 380 seconds long",
@@ -2166,6 +2250,16 @@
           "403": {
             "$ref": "#/components/responses/ContentModerated"
           },
+          "404": {
+            "description": "A Signature Model in `fine_tunes` doesn't exist or isn't finalized. The error\nnames it by position: `fine_tunes.0` is the first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "422": {
             "$ref": "#/components/responses/AudioClassificationFailed"
           },
@@ -2184,7 +2278,7 @@
           "Stable Audio"
         ],
         "summary": "Inpaint",
-        "description": "Stable Audio transforms existing audio samples into new high-quality compositions up to six minutes\nlong at 44.1kHz stereo using text instructions.\n\n### Try it out\nClick **Try it** to test this endpoint with your API key, or try Stable Audio for free at\n[stableaudio.com](https://stableaudio.com).\n\nThis endpoint is asynchronous — it returns a generation `id` immediately (HTTP 202).\nPoll `GET /v2beta/audio/results/{id}` to retrieve the result.\n\n> **Note:**\n> - We do not allow copyrighted content to be uploaded to our platform.\n> - Maximum request size is 100Mb.\n\n### Credits\n**Stable Audio 3.0**\n\nFlat rate of 8 credits per successful generation.\n\nAs always, you will not be charged for failed generations.",
+        "description": "Stable Audio transforms existing audio samples into new high-quality compositions up to six minutes\nlong at 44.1kHz stereo using text instructions.\n\n### Try it out\nClick **Try it** to test this endpoint with your API key, or try Stable Audio for free at\n[stableaudio.com](https://stableaudio.com).\n\nThis endpoint is asynchronous — it returns a generation `id` immediately (HTTP 202).\nPoll `GET /v2beta/audio/results/{id}` to retrieve the result.\n\n> **Note:**\n> - We do not allow copyrighted content to be uploaded to our platform.\n> - Maximum request size is 100Mb.\n\n### Credits\n**Stable Audio 3.0**\n\nFlat rate of 8 credits per successful generation.\n\nEach Signature Model in `fine_tunes` adds 2 credits.\n\nAs always, you will not be charged for failed generations.",
         "x-codeSamples": [
           {
             "lang": "python",
@@ -2279,6 +2373,43 @@
                     "maximum": 380,
                     "default": 380
                   },
+                  "fine_tunes": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "description": "The ID of the Signature Model."
+                        },
+                        "strength": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 2,
+                          "default": 1,
+                          "description": "How much the generated audio is influenced by this Signature Model, from 0 to 2."
+                        }
+                      },
+                      "required": [
+                        "id"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 1,
+                    "maxItems": 14,
+                    "description": "The Signature Models to apply to the generation, as a JSON array of up to\n14 items, each with its own `strength` (default 1). Each must be a\nfinalized Signature Model. They are applied in the order listed, so the same\nSignature Models in a different order give different audio. If any Signature Model\ncan't be used, the whole request fails. Each Signature Model adds 2 credits to the\ngeneration.\n\nSend `fine_tunes` before `audio`: fields after the audio file are ignored.",
+                    "example": [
+                      {
+                        "id": "00000000-0000-0000-0000-000000000000",
+                        "strength": 0.8
+                      },
+                      {
+                        "id": "11111111-1111-1111-1111-111111111111",
+                        "strength": 1.2
+                      }
+                    ]
+                  },
                   "audio": {
                     "type": "string",
                     "description": "The audio to be used as the starting point for the generation.\n\nSupported Formats:\n- mp3\n- wav\n\nValidation Rule:\n- Audio must be between 6 and 380 seconds long",
@@ -2310,6 +2441,16 @@
           },
           "403": {
             "$ref": "#/components/responses/ContentModerated"
+          },
+          "404": {
+            "description": "A Signature Model in `fine_tunes` doesn't exist or isn't finalized. The error\nnames it by position: `fine_tunes.0` is the first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           },
           "422": {
             "$ref": "#/components/responses/AudioClassificationFailed"

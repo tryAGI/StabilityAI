@@ -76,6 +76,20 @@ namespace StabilityAI
         public double? MaskEnd { get; set; }
 
         /// <summary>
+        /// The Signature Models to apply to the generation, as a JSON array of up to<br/>
+        /// 14 items, each with its own `strength` (default 1). Each must be a<br/>
+        /// finalized Signature Model. They are applied in the order listed, so the same<br/>
+        /// Signature Models in a different order give different audio. If any Signature Model<br/>
+        /// can't be used, the whole request fails. Each Signature Model adds 2 credits to the<br/>
+        /// generation.<br/>
+        /// Send `fine_tunes` before `audio`: fields after the audio file are ignored.<br/>
+        /// Example: [{"id":"00000000-0000-0000-0000-000000000000","strength":0.8}, {"id":"11111111-1111-1111-1111-111111111111","strength":1.2}]
+        /// </summary>
+        /// <example>[{"id":"00000000-0000-0000-0000-000000000000","strength":0.8}, {"id":"11111111-1111-1111-1111-111111111111","strength":1.2}]</example>
+        [global::System.Text.Json.Serialization.JsonPropertyName("fine_tunes")]
+        public global::System.Collections.Generic.IList<global::StabilityAI.CreateAudioStableAudioInpaintRequestFineTune>? FineTunes { get; set; }
+
+        /// <summary>
         /// The audio to be used as the starting point for the generation.<br/>
         /// Supported Formats:<br/>
         /// - mp3<br/>
@@ -167,6 +181,16 @@ namespace StabilityAI
         /// <param name="maskEnd">
         /// Default Value: 380
         /// </param>
+        /// <param name="fineTunes">
+        /// The Signature Models to apply to the generation, as a JSON array of up to<br/>
+        /// 14 items, each with its own `strength` (default 1). Each must be a<br/>
+        /// finalized Signature Model. They are applied in the order listed, so the same<br/>
+        /// Signature Models in a different order give different audio. If any Signature Model<br/>
+        /// can't be used, the whole request fails. Each Signature Model adds 2 credits to the<br/>
+        /// generation.<br/>
+        /// Send `fine_tunes` before `audio`: fields after the audio file are ignored.<br/>
+        /// Example: [{"id":"00000000-0000-0000-0000-000000000000","strength":0.8}, {"id":"11111111-1111-1111-1111-111111111111","strength":1.2}]
+        /// </param>
 #if NET7_0_OR_GREATER
         [global::System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
 #endif
@@ -181,7 +205,8 @@ namespace StabilityAI
             double? cfgScale,
             global::StabilityAI.CreateAudioStableAudioInpaintRequestOutputFormat? outputFormat,
             double? maskStart,
-            double? maskEnd)
+            double? maskEnd,
+            global::System.Collections.Generic.IList<global::StabilityAI.CreateAudioStableAudioInpaintRequestFineTune>? fineTunes)
         {
             this.Prompt = prompt ?? throw new global::System.ArgumentNullException(nameof(prompt));
             this.Model = model;
@@ -192,6 +217,7 @@ namespace StabilityAI
             this.OutputFormat = outputFormat;
             this.MaskStart = maskStart;
             this.MaskEnd = maskEnd;
+            this.FineTunes = fineTunes;
             this.Audio = audio ?? throw new global::System.ArgumentNullException(nameof(audio));
             this.Audioname = audioname ?? throw new global::System.ArgumentNullException(nameof(audioname));
         }

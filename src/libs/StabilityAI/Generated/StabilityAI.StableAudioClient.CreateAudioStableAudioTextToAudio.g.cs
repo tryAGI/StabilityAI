@@ -61,6 +61,7 @@ namespace StabilityAI
         /// ### Credits<br/>
         /// **Stable Audio 3.0**<br/>
         /// Flat rate of 8 credits per successful generation.<br/>
+        /// Each Signature Model in `fine_tunes` adds 2 credits.<br/>
         /// As always, you will not be charged for failed generations.
         /// </summary>
         /// <param name="accept">
@@ -148,6 +149,7 @@ namespace StabilityAI
         /// ### Credits<br/>
         /// **Stable Audio 3.0**<br/>
         /// Flat rate of 8 credits per successful generation.<br/>
+        /// Each Signature Model in `fine_tunes` adds 2 credits.<br/>
         /// As always, you will not be charged for failed generations.
         /// </summary>
         /// <param name="accept">
@@ -347,6 +349,14 @@ namespace StabilityAI
                                 __httpRequestContent.Add(
                                     content: new global::System.Net.Http.StringContent((request.OutputFormat).HasValue ? (request.OutputFormat).GetValueOrDefault().ToValueString() : string.Empty),
                                     name: "\"output_format\"");
+
+                            }
+                            if (request.FineTunes != default)
+                            {
+
+                                __httpRequestContent.Add(
+                                    content: new global::System.Net.Http.StringContent($"[{string.Join(",", global::System.Linq.Enumerable.Select(request.FineTunes!, x => x.ToJson(JsonSerializerContext)))}]"),
+                                    name: "\"fine_tunes\"");
 
                             }
 
@@ -620,6 +630,43 @@ namespace StabilityAI
                                         h => h.Key,
                                         h => h.Value));
                             }
+                            // A Signature Model in `fine_tunes` doesn't exist or isn't finalized. The error names it by position: `fine_tunes.0` is the first.
+                            if ((int)__response.StatusCode == 404)
+                            {
+                                string? __content_404 = null;
+                                global::System.Exception? __exception_404 = null;
+                                global::StabilityAI.Error? __value_404 = null;
+                                try
+                                {
+                                    if (__effectiveReadResponseAsString)
+                                    {
+                                        __content_404 = await __response.Content.ReadAsStringAsync(__effectiveCancellationToken).ConfigureAwait(false);
+                                        __value_404 = __content_404 is not { Length: > 0 } ? null : global::StabilityAI.Error.FromJson(__content_404, JsonSerializerContext);
+                                    }
+                                    else
+                                    {
+                                        __content_404 = await __response.Content.ReadAsStringAsync(__effectiveCancellationToken).ConfigureAwait(false);
+
+                                        __value_404 = __content_404 is not { Length: > 0 } ? null : global::StabilityAI.Error.FromJson(__content_404, JsonSerializerContext);
+                                    }
+                                }
+                                catch (global::System.Exception __ex)
+                                {
+                                    __exception_404 = __ex;
+                                }
+
+
+                                throw global::StabilityAI.ApiException<global::StabilityAI.Error>.Create(
+                                    statusCode: __response.StatusCode,
+                                    message: __content_404 is { Length: > 0 } ? __content_404 : __response.ReasonPhrase ?? string.Empty,
+                                    innerException: __exception_404,
+                                    responseBody: __content_404,
+                                    responseObject: __value_404,
+                                    responseHeaders: global::System.Linq.Enumerable.ToDictionary(
+                                        __response.Headers,
+                                        h => h.Key,
+                                        h => h.Value));
+                            }
                             // Your request was well-formed, but rejected. See the `errors` field for details.
                             if ((int)__response.StatusCode == 422)
                             {
@@ -839,6 +886,7 @@ namespace StabilityAI
         /// ### Credits<br/>
         /// **Stable Audio 3.0**<br/>
         /// Flat rate of 8 credits per successful generation.<br/>
+        /// Each Signature Model in `fine_tunes` adds 2 credits.<br/>
         /// As always, you will not be charged for failed generations.
         /// </summary>
         /// <param name="accept">
@@ -888,6 +936,15 @@ namespace StabilityAI
         /// Dictates the `content-type` of the generated audio.<br/>
         /// Default Value: mp3
         /// </param>
+        /// <param name="fineTunes">
+        /// The Signature Models to apply to the generation, as a JSON array of up to<br/>
+        /// 14 items, each with its own `strength` (default 1). Each must be a<br/>
+        /// finalized Signature Model. They are applied in the order listed, so the same<br/>
+        /// Signature Models in a different order give different audio. If any Signature Model<br/>
+        /// can't be used, the whole request fails. Each Signature Model adds 2 credits to the<br/>
+        /// generation.<br/>
+        /// Example: [{"id":"00000000-0000-0000-0000-000000000000","strength":0.8}, {"id":"11111111-1111-1111-1111-111111111111","strength":1.2}]
+        /// </param>
         /// <param name="requestOptions">Per-request overrides such as headers, query parameters, timeout, retries, and response buffering.</param>
         /// <param name="cancellationToken">The token to cancel the operation with</param>
         /// <exception cref="global::System.InvalidOperationException"></exception>
@@ -903,6 +960,7 @@ namespace StabilityAI
             int? steps = default,
             double? cfgScale = default,
             global::StabilityAI.CreateAudioStableAudioTextToAudioRequestOutputFormat? outputFormat = default,
+            global::System.Collections.Generic.IList<global::StabilityAI.CreateAudioStableAudioTextToAudioRequestFineTune>? fineTunes = default,
             global::StabilityAI.AutoSDKRequestOptions? requestOptions = default,
             global::System.Threading.CancellationToken cancellationToken = default)
         {
@@ -915,6 +973,7 @@ namespace StabilityAI
                 Steps = steps,
                 CfgScale = cfgScale,
                 OutputFormat = outputFormat,
+                FineTunes = fineTunes,
             };
 
             return await CreateAudioStableAudioTextToAudioAsync(

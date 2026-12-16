@@ -362,347 +362,375 @@ namespace StabilityAI
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateAudioStableAudioAudioToAudioRequest? Type81 { get; set; }
+        public global::System.Collections.Generic.IList<global::StabilityAI.CreateAudioStableAudioTextToAudioRequestFineTune>? Type81 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateAudioStableAudioAudioToAudioRequestModel? Type82 { get; set; }
+        public global::StabilityAI.CreateAudioStableAudioTextToAudioRequestFineTune? Type82 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateAudioStableAudioAudioToAudioRequestOutputFormat? Type83 { get; set; }
+        public global::System.Guid? Type83 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateAudioStableAudioInpaintRequest? Type84 { get; set; }
+        public global::StabilityAI.CreateAudioStableAudioAudioToAudioRequest? Type84 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateAudioStableAudioInpaintRequestModel? Type85 { get; set; }
+        public global::StabilityAI.CreateAudioStableAudioAudioToAudioRequestModel? Type85 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateAudioStableAudioInpaintRequestOutputFormat? Type86 { get; set; }
+        public global::StabilityAI.CreateAudioStableAudioAudioToAudioRequestOutputFormat? Type86 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageUpscaleConservativeRequest? Type87 { get; set; }
+        public global::System.Collections.Generic.IList<global::StabilityAI.CreateAudioStableAudioAudioToAudioRequestFineTune>? Type87 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageUpscaleConservativeRequestOutputFormat? Type88 { get; set; }
+        public global::StabilityAI.CreateAudioStableAudioAudioToAudioRequestFineTune? Type88 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageUpscaleCreativeRequest? Type89 { get; set; }
+        public global::StabilityAI.CreateAudioStableAudioInpaintRequest? Type89 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageUpscaleCreativeRequestOutputFormat? Type90 { get; set; }
+        public global::StabilityAI.CreateAudioStableAudioInpaintRequestModel? Type90 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageUpscaleFastRequest? Type91 { get; set; }
+        public global::StabilityAI.CreateAudioStableAudioInpaintRequestOutputFormat? Type91 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageUpscaleFastRequestOutputFormat? Type92 { get; set; }
+        public global::System.Collections.Generic.IList<global::StabilityAI.CreateAudioStableAudioInpaintRequestFineTune>? Type92 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageEditEraseRequest? Type93 { get; set; }
+        public global::StabilityAI.CreateAudioStableAudioInpaintRequestFineTune? Type93 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageEditEraseRequestOutputFormat? Type94 { get; set; }
+        public global::StabilityAI.CreateStableImageUpscaleConservativeRequest? Type94 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageEditInpaintRequest? Type95 { get; set; }
+        public global::StabilityAI.CreateStableImageUpscaleConservativeRequestOutputFormat? Type95 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageEditInpaintRequestOutputFormat? Type96 { get; set; }
+        public global::StabilityAI.CreateStableImageUpscaleCreativeRequest? Type96 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageEditOutpaintRequest? Type97 { get; set; }
+        public global::StabilityAI.CreateStableImageUpscaleCreativeRequestOutputFormat? Type97 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageEditOutpaintRequestOutputFormat? Type98 { get; set; }
+        public global::StabilityAI.CreateStableImageUpscaleFastRequest? Type98 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageEditSearchAndReplaceRequest? Type99 { get; set; }
+        public global::StabilityAI.CreateStableImageUpscaleFastRequestOutputFormat? Type99 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageEditSearchAndReplaceRequestOutputFormat? Type100 { get; set; }
+        public global::StabilityAI.CreateStableImageEditEraseRequest? Type100 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageEditSearchAndRecolorRequest? Type101 { get; set; }
+        public global::StabilityAI.CreateStableImageEditEraseRequestOutputFormat? Type101 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageEditSearchAndRecolorRequestOutputFormat? Type102 { get; set; }
+        public global::StabilityAI.CreateStableImageEditInpaintRequest? Type102 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageEditRemoveBackgroundRequest? Type103 { get; set; }
+        public global::StabilityAI.CreateStableImageEditInpaintRequestOutputFormat? Type103 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageEditRemoveBackgroundRequestOutputFormat? Type104 { get; set; }
+        public global::StabilityAI.CreateStableImageEditOutpaintRequest? Type104 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageEditReplaceBackgroundAndRelightRequest? Type105 { get; set; }
+        public global::StabilityAI.CreateStableImageEditOutpaintRequestOutputFormat? Type105 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageEditReplaceBackgroundAndRelightRequestKeepOriginalBackground? Type106 { get; set; }
+        public global::StabilityAI.CreateStableImageEditSearchAndReplaceRequest? Type106 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageEditReplaceBackgroundAndRelightRequestLightSourceDirection? Type107 { get; set; }
+        public global::StabilityAI.CreateStableImageEditSearchAndReplaceRequestOutputFormat? Type107 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageEditReplaceBackgroundAndRelightRequestOutputFormat? Type108 { get; set; }
+        public global::StabilityAI.CreateStableImageEditSearchAndRecolorRequest? Type108 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageGenerateUltraRequest? Type109 { get; set; }
+        public global::StabilityAI.CreateStableImageEditSearchAndRecolorRequestOutputFormat? Type109 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageGenerateUltraRequestOutputFormat? Type110 { get; set; }
+        public global::StabilityAI.CreateStableImageEditRemoveBackgroundRequest? Type110 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageGenerateCoreRequest? Type111 { get; set; }
+        public global::StabilityAI.CreateStableImageEditRemoveBackgroundRequestOutputFormat? Type111 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageGenerateCoreRequestOutputFormat? Type112 { get; set; }
+        public global::StabilityAI.CreateStableImageEditReplaceBackgroundAndRelightRequest? Type112 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageGenerateSd3Request? Type113 { get; set; }
+        public global::StabilityAI.CreateStableImageEditReplaceBackgroundAndRelightRequestKeepOriginalBackground? Type113 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.AllOf<string, object>? Type114 { get; set; }
+        public global::StabilityAI.CreateStableImageEditReplaceBackgroundAndRelightRequestLightSourceDirection? Type114 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageGenerateSd3RequestMode? Type115 { get; set; }
+        public global::StabilityAI.CreateStableImageEditReplaceBackgroundAndRelightRequestOutputFormat? Type115 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageGenerateSd3RequestAspectRatio? Type116 { get; set; }
+        public global::StabilityAI.CreateStableImageGenerateUltraRequest? Type116 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageGenerateSd3RequestModel? Type117 { get; set; }
+        public global::StabilityAI.CreateStableImageGenerateUltraRequestOutputFormat? Type117 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageGenerateSd3RequestOutputFormat? Type118 { get; set; }
+        public global::StabilityAI.CreateStableImageGenerateCoreRequest? Type118 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageControlSketchRequest? Type119 { get; set; }
+        public global::StabilityAI.CreateStableImageGenerateCoreRequestOutputFormat? Type119 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageControlSketchRequestOutputFormat? Type120 { get; set; }
+        public global::StabilityAI.CreateStableImageGenerateSd3Request? Type120 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageControlStructureRequest? Type121 { get; set; }
+        public global::StabilityAI.AllOf<string, object>? Type121 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageControlStructureRequestOutputFormat? Type122 { get; set; }
+        public global::StabilityAI.CreateStableImageGenerateSd3RequestMode? Type122 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageControlStyleRequest? Type123 { get; set; }
+        public global::StabilityAI.CreateStableImageGenerateSd3RequestAspectRatio? Type123 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageControlStyleRequestOutputFormat? Type124 { get; set; }
+        public global::StabilityAI.CreateStableImageGenerateSd3RequestModel? Type124 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageControlStyleTransferRequest? Type125 { get; set; }
+        public global::StabilityAI.CreateStableImageGenerateSd3RequestOutputFormat? Type125 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageControlStyleTransferRequestOutputFormat? Type126 { get; set; }
+        public global::StabilityAI.CreateStableImageControlSketchRequest? Type126 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.TextToImageAccept? Type127 { get; set; }
+        public global::StabilityAI.CreateStableImageControlSketchRequestOutputFormat? Type127 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.ImageToImageAccept? Type128 { get; set; }
+        public global::StabilityAI.CreateStableImageControlStructureRequest? Type128 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.UpscaleImageAccept? Type129 { get; set; }
+        public global::StabilityAI.CreateStableImageControlStructureRequestOutputFormat? Type129 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.MaskingAccept? Type130 { get; set; }
+        public global::StabilityAI.CreateStableImageControlStyleRequest? Type130 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.GetV2alphaGenerationStableImageUpscaleResultAccept? Type131 { get; set; }
+        public global::StabilityAI.CreateStableImageControlStyleRequestOutputFormat? Type131 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateV2alphaGenerationStableImageInpaintAccept? Type132 { get; set; }
+        public global::StabilityAI.CreateStableImageControlStyleTransferRequest? Type132 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.GetResultsAccept? Type133 { get; set; }
+        public global::StabilityAI.CreateStableImageControlStyleTransferRequestOutputFormat? Type133 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateAudioStableAudio2TextToAudioAccept? Type134 { get; set; }
+        public global::StabilityAI.TextToImageAccept? Type134 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateAudioStableAudio2AudioToAudioAccept? Type135 { get; set; }
+        public global::StabilityAI.ImageToImageAccept? Type135 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateAudioStableAudio2InpaintAccept? Type136 { get; set; }
+        public global::StabilityAI.UpscaleImageAccept? Type136 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateAudioStableAudioTextToAudioAccept? Type137 { get; set; }
+        public global::StabilityAI.MaskingAccept? Type137 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateAudioStableAudioAudioToAudioAccept? Type138 { get; set; }
+        public global::StabilityAI.GetV2alphaGenerationStableImageUpscaleResultAccept? Type138 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateAudioStableAudioInpaintAccept? Type139 { get; set; }
+        public global::StabilityAI.CreateV2alphaGenerationStableImageInpaintAccept? Type139 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.FetchAudioResultAccept? Type140 { get; set; }
+        public global::StabilityAI.GetResultsAccept? Type140 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageUpscaleConservativeAccept? Type141 { get; set; }
+        public global::StabilityAI.CreateAudioStableAudio2TextToAudioAccept? Type141 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.GetStableImageUpscaleCreativeResultAccept? Type142 { get; set; }
+        public global::StabilityAI.CreateAudioStableAudio2AudioToAudioAccept? Type142 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageUpscaleFastAccept? Type143 { get; set; }
+        public global::StabilityAI.CreateAudioStableAudio2InpaintAccept? Type143 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageEditEraseAccept? Type144 { get; set; }
+        public global::StabilityAI.CreateAudioStableAudioTextToAudioAccept? Type144 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageEditInpaintAccept? Type145 { get; set; }
+        public global::StabilityAI.CreateAudioStableAudioAudioToAudioAccept? Type145 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageEditOutpaintAccept? Type146 { get; set; }
+        public global::StabilityAI.CreateAudioStableAudioInpaintAccept? Type146 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageEditSearchAndReplaceAccept? Type147 { get; set; }
+        public global::StabilityAI.FetchAudioResultAccept? Type147 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageEditSearchAndRecolorAccept? Type148 { get; set; }
+        public global::StabilityAI.CreateStableImageUpscaleConservativeAccept? Type148 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageEditRemoveBackgroundAccept? Type149 { get; set; }
+        public global::StabilityAI.GetStableImageUpscaleCreativeResultAccept? Type149 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageGenerateUltraAccept? Type150 { get; set; }
+        public global::StabilityAI.CreateStableImageUpscaleFastAccept? Type150 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageGenerateCoreAccept? Type151 { get; set; }
+        public global::StabilityAI.CreateStableImageEditEraseAccept? Type151 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageGenerateSd3Accept? Type152 { get; set; }
+        public global::StabilityAI.CreateStableImageEditInpaintAccept? Type152 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageControlSketchAccept? Type153 { get; set; }
+        public global::StabilityAI.CreateStableImageEditOutpaintAccept? Type153 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageControlStructureAccept? Type154 { get; set; }
+        public global::StabilityAI.CreateStableImageEditSearchAndReplaceAccept? Type154 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageControlStyleAccept? Type155 { get; set; }
+        public global::StabilityAI.CreateStableImageEditSearchAndRecolorAccept? Type155 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageControlStyleTransferAccept? Type156 { get; set; }
+        public global::StabilityAI.CreateStableImageEditRemoveBackgroundAccept? Type156 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::System.Collections.Generic.IList<global::StabilityAI.Image>? Type157 { get; set; }
+        public global::StabilityAI.CreateStableImageGenerateUltraAccept? Type157 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.GetV2alphaGenerationStableImageUpscaleResultResponse? Type158 { get; set; }
+        public global::StabilityAI.CreateStableImageGenerateCoreAccept? Type158 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.GetV2alphaGenerationStableImageUpscaleResultResponseStatus? Type159 { get; set; }
+        public global::StabilityAI.CreateStableImageGenerateSd3Accept? Type159 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.GetResultsResponse? Type160 { get; set; }
+        public global::StabilityAI.CreateStableImageControlSketchAccept? Type160 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.GetResultsResponseStatus? Type161 { get; set; }
+        public global::StabilityAI.CreateStableImageControlStructureAccept? Type161 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.FetchAudioResultResponse? Type162 { get; set; }
+        public global::StabilityAI.CreateStableImageControlStyleAccept? Type162 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.FetchAudioResultResponseStatus? Type163 { get; set; }
+        public global::StabilityAI.CreateStableImageControlStyleTransferAccept? Type163 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.CreateStableImageUpscaleCreativeResponse? Type164 { get; set; }
+        public global::System.Collections.Generic.IList<global::StabilityAI.Image>? Type164 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.GetStableImageUpscaleCreativeResultResponse? Type165 { get; set; }
+        public global::StabilityAI.GetV2alphaGenerationStableImageUpscaleResultResponse? Type165 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::StabilityAI.GetStableImageUpscaleCreativeResultResponseStatus? Type166 { get; set; }
+        public global::StabilityAI.GetV2alphaGenerationStableImageUpscaleResultResponseStatus? Type166 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::StabilityAI.GetResultsResponse? Type167 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::StabilityAI.GetResultsResponseStatus? Type168 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::StabilityAI.FetchAudioResultResponse? Type169 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::StabilityAI.FetchAudioResultResponseStatus? Type170 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::StabilityAI.CreateStableImageUpscaleCreativeResponse? Type171 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::StabilityAI.GetStableImageUpscaleCreativeResultResponse? Type172 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::StabilityAI.GetStableImageUpscaleCreativeResultResponseStatus? Type173 { get; set; }
 
         /// <summary>
         ///
@@ -723,6 +751,18 @@ namespace StabilityAI
         /// <summary>
         ///
         /// </summary>
-        public global::System.Collections.Generic.List<global::StabilityAI.Image>? ListType4 { get; set; }
+        public global::System.Collections.Generic.List<global::StabilityAI.CreateAudioStableAudioTextToAudioRequestFineTune>? ListType4 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::System.Collections.Generic.List<global::StabilityAI.CreateAudioStableAudioAudioToAudioRequestFineTune>? ListType5 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::System.Collections.Generic.List<global::StabilityAI.CreateAudioStableAudioInpaintRequestFineTune>? ListType6 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::System.Collections.Generic.List<global::StabilityAI.Image>? ListType7 { get; set; }
     }
 }

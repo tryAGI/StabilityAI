@@ -64,6 +64,19 @@ namespace StabilityAI
         public global::StabilityAI.CreateAudioStableAudioTextToAudioRequestOutputFormat? OutputFormat { get; set; }
 
         /// <summary>
+        /// The Signature Models to apply to the generation, as a JSON array of up to<br/>
+        /// 14 items, each with its own `strength` (default 1). Each must be a<br/>
+        /// finalized Signature Model. They are applied in the order listed, so the same<br/>
+        /// Signature Models in a different order give different audio. If any Signature Model<br/>
+        /// can't be used, the whole request fails. Each Signature Model adds 2 credits to the<br/>
+        /// generation.<br/>
+        /// Example: [{"id":"00000000-0000-0000-0000-000000000000","strength":0.8}, {"id":"11111111-1111-1111-1111-111111111111","strength":1.2}]
+        /// </summary>
+        /// <example>[{"id":"00000000-0000-0000-0000-000000000000","strength":0.8}, {"id":"11111111-1111-1111-1111-111111111111","strength":1.2}]</example>
+        [global::System.Text.Json.Serialization.JsonPropertyName("fine_tunes")]
+        public global::System.Collections.Generic.IList<global::StabilityAI.CreateAudioStableAudioTextToAudioRequestFineTune>? FineTunes { get; set; }
+
+        /// <summary>
         /// Additional properties that are not explicitly defined in the schema
         /// </summary>
         [global::System.Text.Json.Serialization.JsonExtensionData]
@@ -103,6 +116,15 @@ namespace StabilityAI
         /// Dictates the `content-type` of the generated audio.<br/>
         /// Default Value: mp3
         /// </param>
+        /// <param name="fineTunes">
+        /// The Signature Models to apply to the generation, as a JSON array of up to<br/>
+        /// 14 items, each with its own `strength` (default 1). Each must be a<br/>
+        /// finalized Signature Model. They are applied in the order listed, so the same<br/>
+        /// Signature Models in a different order give different audio. If any Signature Model<br/>
+        /// can't be used, the whole request fails. Each Signature Model adds 2 credits to the<br/>
+        /// generation.<br/>
+        /// Example: [{"id":"00000000-0000-0000-0000-000000000000","strength":0.8}, {"id":"11111111-1111-1111-1111-111111111111","strength":1.2}]
+        /// </param>
 #if NET7_0_OR_GREATER
         [global::System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
 #endif
@@ -113,7 +135,8 @@ namespace StabilityAI
             double? seed,
             int? steps,
             double? cfgScale,
-            global::StabilityAI.CreateAudioStableAudioTextToAudioRequestOutputFormat? outputFormat)
+            global::StabilityAI.CreateAudioStableAudioTextToAudioRequestOutputFormat? outputFormat,
+            global::System.Collections.Generic.IList<global::StabilityAI.CreateAudioStableAudioTextToAudioRequestFineTune>? fineTunes)
         {
             this.Prompt = prompt ?? throw new global::System.ArgumentNullException(nameof(prompt));
             this.Model = model;
@@ -122,6 +145,7 @@ namespace StabilityAI
             this.Steps = steps;
             this.CfgScale = cfgScale;
             this.OutputFormat = outputFormat;
+            this.FineTunes = fineTunes;
         }
 
         /// <summary>

@@ -19,6 +19,7 @@ namespace StabilityAI
         /// ### Credits<br/>
         /// **Stable Audio 3.0**<br/>
         /// Flat rate of 8 credits per successful generation.<br/>
+        /// Each Signature Model in `fine_tunes` adds 2 credits.<br/>
         /// As always, you will not be charged for failed generations.
         /// </summary>
         /// <param name="accept">
@@ -97,6 +98,7 @@ namespace StabilityAI
         /// ### Credits<br/>
         /// **Stable Audio 3.0**<br/>
         /// Flat rate of 8 credits per successful generation.<br/>
+        /// Each Signature Model in `fine_tunes` adds 2 credits.<br/>
         /// As always, you will not be charged for failed generations.
         /// </summary>
         /// <param name="accept">
@@ -175,6 +177,7 @@ namespace StabilityAI
         /// ### Credits<br/>
         /// **Stable Audio 3.0**<br/>
         /// Flat rate of 8 credits per successful generation.<br/>
+        /// Each Signature Model in `fine_tunes` adds 2 credits.<br/>
         /// As always, you will not be charged for failed generations.
         /// </summary>
         /// <param name="accept">
@@ -229,6 +232,16 @@ namespace StabilityAI
         /// </param>
         /// <param name="maskEnd">
         /// Default Value: 380
+        /// </param>
+        /// <param name="fineTunes">
+        /// The Signature Models to apply to the generation, as a JSON array of up to<br/>
+        /// 14 items, each with its own `strength` (default 1). Each must be a<br/>
+        /// finalized Signature Model. They are applied in the order listed, so the same<br/>
+        /// Signature Models in a different order give different audio. If any Signature Model<br/>
+        /// can't be used, the whole request fails. Each Signature Model adds 2 credits to the<br/>
+        /// generation.<br/>
+        /// Send `fine_tunes` before `audio`: fields after the audio file are ignored.<br/>
+        /// Example: [{"id":"00000000-0000-0000-0000-000000000000","strength":0.8}, {"id":"11111111-1111-1111-1111-111111111111","strength":1.2}]
         /// </param>
         /// <param name="audio">
         /// The audio to be used as the starting point for the generation.<br/>
@@ -267,6 +280,7 @@ namespace StabilityAI
             global::StabilityAI.CreateAudioStableAudioInpaintRequestOutputFormat? outputFormat = default,
             double? maskStart = default,
             double? maskEnd = default,
+            global::System.Collections.Generic.IList<global::StabilityAI.CreateAudioStableAudioInpaintRequestFineTune>? fineTunes = default,
             global::StabilityAI.AutoSDKRequestOptions? requestOptions = default,
             global::System.Threading.CancellationToken cancellationToken = default);
 
@@ -285,6 +299,7 @@ namespace StabilityAI
         /// ### Credits<br/>
         /// **Stable Audio 3.0**<br/>
         /// Flat rate of 8 credits per successful generation.<br/>
+        /// Each Signature Model in `fine_tunes` adds 2 credits.<br/>
         /// As always, you will not be charged for failed generations.
         /// </summary>
         /// <param name="accept">
@@ -339,6 +354,16 @@ namespace StabilityAI
         /// </param>
         /// <param name="maskEnd">
         /// Default Value: 380
+        /// </param>
+        /// <param name="fineTunes">
+        /// The Signature Models to apply to the generation, as a JSON array of up to<br/>
+        /// 14 items, each with its own `strength` (default 1). Each must be a<br/>
+        /// finalized Signature Model. They are applied in the order listed, so the same<br/>
+        /// Signature Models in a different order give different audio. If any Signature Model<br/>
+        /// can't be used, the whole request fails. Each Signature Model adds 2 credits to the<br/>
+        /// generation.<br/>
+        /// Send `fine_tunes` before `audio`: fields after the audio file are ignored.<br/>
+        /// Example: [{"id":"00000000-0000-0000-0000-000000000000","strength":0.8}, {"id":"11111111-1111-1111-1111-111111111111","strength":1.2}]
         /// </param>
         /// <param name="audio">
         /// The audio to be used as the starting point for the generation.<br/>
@@ -409,6 +434,7 @@ namespace StabilityAI
             global::StabilityAI.CreateAudioStableAudioInpaintRequestOutputFormat? outputFormat = default,
             double? maskStart = default,
             double? maskEnd = default,
+            global::System.Collections.Generic.IList<global::StabilityAI.CreateAudioStableAudioInpaintRequestFineTune>? fineTunes = default,
             global::StabilityAI.AutoSDKRequestOptions? requestOptions = default,
             global::System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
@@ -426,6 +452,7 @@ namespace StabilityAI
         /// ### Credits<br/>
         /// **Stable Audio 3.0**<br/>
         /// Flat rate of 8 credits per successful generation.<br/>
+        /// Each Signature Model in `fine_tunes` adds 2 credits.<br/>
         /// As always, you will not be charged for failed generations.
         /// </summary>
         /// <param name="accept">
@@ -480,6 +507,16 @@ namespace StabilityAI
         /// </param>
         /// <param name="maskEnd">
         /// Default Value: 380
+        /// </param>
+        /// <param name="fineTunes">
+        /// The Signature Models to apply to the generation, as a JSON array of up to<br/>
+        /// 14 items, each with its own `strength` (default 1). Each must be a<br/>
+        /// finalized Signature Model. They are applied in the order listed, so the same<br/>
+        /// Signature Models in a different order give different audio. If any Signature Model<br/>
+        /// can't be used, the whole request fails. Each Signature Model adds 2 credits to the<br/>
+        /// generation.<br/>
+        /// Send `fine_tunes` before `audio`: fields after the audio file are ignored.<br/>
+        /// Example: [{"id":"00000000-0000-0000-0000-000000000000","strength":0.8}, {"id":"11111111-1111-1111-1111-111111111111","strength":1.2}]
         /// </param>
         /// <param name="audio">
         /// The audio to be used as the starting point for the generation.<br/>
@@ -550,6 +587,7 @@ namespace StabilityAI
             global::StabilityAI.CreateAudioStableAudioInpaintRequestOutputFormat? outputFormat = default,
             double? maskStart = default,
             double? maskEnd = default,
+            global::System.Collections.Generic.IList<global::StabilityAI.CreateAudioStableAudioInpaintRequestFineTune>? fineTunes = default,
             global::StabilityAI.AutoSDKRequestOptions? requestOptions = default,
             global::System.Threading.CancellationToken cancellationToken = default);
     }
