@@ -59,7 +59,7 @@ namespace StabilityAI
 
 
         /// <summary>
-        ///
+        /// Fetch the results of your Stable Audio 3.0 generations.
         /// </summary>
         public AudioResultsClient AudioResults => new AudioResultsClient(HttpClient, baseUri: null, authorizations: Authorizations, options: Options)
         {
@@ -98,6 +98,22 @@ namespace StabilityAI
         /// The Remove Background service accurately segments the foreground from an image to removes the background.
         /// </summary>
         public EditClient Edit => new EditClient(HttpClient, baseUri: null, authorizations: Authorizations, options: Options)
+        {
+            ReadResponseAsString = ReadResponseAsString,
+            JsonSerializerContextProvider = JsonSerializerContextProvider,
+        };
+
+        /// <summary>
+        /// Signature Models. A Signature Model is Stable Audio 3.0 fine-tuned on your own audio, so it generates in your sound.<br/>
+        /// To make one:<br/>
+        /// 1. **Create** a Signature Model. It starts as a `draft`.<br/>
+        /// 2. **Upload** your audio: get an upload URL for each file, then upload the files.<br/>
+        /// 3. **Profile** the dataset. The profiler checks every file and reports anything that would stop training.<br/>
+        /// 4. **Train.** Training saves a series of checkpoints, each with audio samples made from your sample prompts.<br/>
+        /// 5. **Finalize** with the checkpoint that sounds best.<br/>
+        /// Get the Signature Model to follow its progress. While it's profiling or training, the response's `Retry-After` header says how many seconds to wait before checking again.
+        /// </summary>
+        public FineTuningClient FineTuning => new FineTuningClient(HttpClient, baseUri: null, authorizations: Authorizations, options: Options)
         {
             ReadResponseAsString = ReadResponseAsString,
             JsonSerializerContextProvider = JsonSerializerContextProvider,

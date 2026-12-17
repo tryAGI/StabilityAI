@@ -103,6 +103,9 @@ namespace StabilityAI
             options.Converters.Add(new global::StabilityAI.JsonConverters.AllOfJsonConverter<double?, object>());
             options.Converters.Add(new global::StabilityAI.JsonConverters.AllOfJsonConverter<string, object>());
             options.Converters.Add(new global::StabilityAI.JsonConverters.AllOfJsonConverter<string, object>());
+            options.Converters.Add(new global::StabilityAI.JsonConverters.AnyOfJsonConverter<global::StabilityAI.ContentModerationResponse, global::StabilityAI.Error>());
+            options.Converters.Add(new global::StabilityAI.JsonConverters.AnyOfJsonConverter<global::StabilityAI.ContentModerationResponse, global::StabilityAI.Error>());
+            options.Converters.Add(new global::StabilityAI.JsonConverters.AnyOfJsonConverter<global::StabilityAI.ContentModerationResponse, global::StabilityAI.Error>());
             options.Converters.Add(new global::StabilityAI.JsonConverters.UnixTimestampJsonConverter());
             options.Converters.Add(new LazyEnumJsonConverterFactory());
         }
