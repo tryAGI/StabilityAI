@@ -4,6 +4,7 @@
 namespace StabilityAI
 {
     /// <summary>
+    /// Fetch the results of your Stable Audio 3.0 generations.<br/>
     /// If no httpClient is provided, a new one will be created.<br/>
     /// If no baseUri is provided, the default baseUri from OpenAPI spec will be used.
     /// </summary>

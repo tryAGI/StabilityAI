@@ -355,7 +355,7 @@ namespace StabilityAI
                             {
 
                                 __httpRequestContent.Add(
-                                    content: new global::System.Net.Http.StringContent($"[{string.Join(",", global::System.Linq.Enumerable.Select(request.FineTunes!, x => x.ToJson(JsonSerializerContext)))}]"),
+                                    content: new global::System.Net.Http.StringContent(request.FineTunes ?? string.Empty),
                                     name: "\"fine_tunes\"");
 
                             }
@@ -593,24 +593,61 @@ namespace StabilityAI
                                         h => h.Key,
                                         h => h.Value));
                             }
-                            // Your request was flagged by our content moderation system.
+                            // The API key is missing or invalid.
+                            if ((int)__response.StatusCode == 401)
+                            {
+                                string? __content_401 = null;
+                                global::System.Exception? __exception_401 = null;
+                                global::StabilityAI.Error? __value_401 = null;
+                                try
+                                {
+                                    if (__effectiveReadResponseAsString)
+                                    {
+                                        __content_401 = await __response.Content.ReadAsStringAsync(__effectiveCancellationToken).ConfigureAwait(false);
+                                        __value_401 = __content_401 is not { Length: > 0 } ? null : global::StabilityAI.Error.FromJson(__content_401, JsonSerializerContext);
+                                    }
+                                    else
+                                    {
+                                        __content_401 = await __response.Content.ReadAsStringAsync(__effectiveCancellationToken).ConfigureAwait(false);
+
+                                        __value_401 = __content_401 is not { Length: > 0 } ? null : global::StabilityAI.Error.FromJson(__content_401, JsonSerializerContext);
+                                    }
+                                }
+                                catch (global::System.Exception __ex)
+                                {
+                                    __exception_401 = __ex;
+                                }
+
+
+                                throw global::StabilityAI.ApiException<global::StabilityAI.Error>.Create(
+                                    statusCode: __response.StatusCode,
+                                    message: __content_401 is { Length: > 0 } ? __content_401 : __response.ReasonPhrase ?? string.Empty,
+                                    innerException: __exception_401,
+                                    responseBody: __content_401,
+                                    responseObject: __value_401,
+                                    responseHeaders: global::System.Linq.Enumerable.ToDictionary(
+                                        __response.Headers,
+                                        h => h.Key,
+                                        h => h.Value));
+                            }
+                            // `content_moderation`: our content moderation system flagged the request. You weren't charged.  `forbidden`: `fine_tunes` was sent with a platform token that charges an account other than the one your Signature Models belong to, your default one.
                             if ((int)__response.StatusCode == 403)
                             {
                                 string? __content_403 = null;
                                 global::System.Exception? __exception_403 = null;
-                                global::StabilityAI.ContentModerationResponse? __value_403 = null;
+                                global::StabilityAI.AnyOf<global::StabilityAI.ContentModerationResponse, global::StabilityAI.Error>? __value_403 = null;
                                 try
                                 {
                                     if (__effectiveReadResponseAsString)
                                     {
                                         __content_403 = await __response.Content.ReadAsStringAsync(__effectiveCancellationToken).ConfigureAwait(false);
-                                        __value_403 = __content_403 is not { Length: > 0 } ? null : global::StabilityAI.ContentModerationResponse.FromJson(__content_403, JsonSerializerContext);
+                                        __value_403 = __content_403 is not { Length: > 0 } ? null : global::StabilityAI.AnyOf<global::StabilityAI.ContentModerationResponse, global::StabilityAI.Error>.FromJson(__content_403, JsonSerializerContext);
                                     }
                                     else
                                     {
                                         __content_403 = await __response.Content.ReadAsStringAsync(__effectiveCancellationToken).ConfigureAwait(false);
 
-                                        __value_403 = __content_403 is not { Length: > 0 } ? null : global::StabilityAI.ContentModerationResponse.FromJson(__content_403, JsonSerializerContext);
+                                        __value_403 = __content_403 is not { Length: > 0 } ? null : global::StabilityAI.AnyOf<global::StabilityAI.ContentModerationResponse, global::StabilityAI.Error>.FromJson(__content_403, JsonSerializerContext);
                                     }
                                 }
                                 catch (global::System.Exception __ex)
@@ -619,7 +656,7 @@ namespace StabilityAI
                                 }
 
 
-                                throw global::StabilityAI.ApiException<global::StabilityAI.ContentModerationResponse>.Create(
+                                throw global::StabilityAI.ApiException<global::StabilityAI.AnyOf<global::StabilityAI.ContentModerationResponse, global::StabilityAI.Error>?>.Create(
                                     statusCode: __response.StatusCode,
                                     message: __content_403 is { Length: > 0 } ? __content_403 : __response.ReasonPhrase ?? string.Empty,
                                     innerException: __exception_403,
@@ -630,7 +667,7 @@ namespace StabilityAI
                                         h => h.Key,
                                         h => h.Value));
                             }
-                            // A Signature Model in `fine_tunes` doesn't exist or isn't finalized. The error names it by position: `fine_tunes.0` is the first.
+                            // `fine_tune_not_found`: a Signature Model in `fine_tunes` doesn't exist or isn't finalized. The error names it by position: `fine_tunes.0` is the first.
                             if ((int)__response.StatusCode == 404)
                             {
                                 string? __content_404 = null;
@@ -937,13 +974,14 @@ namespace StabilityAI
         /// Default Value: mp3
         /// </param>
         /// <param name="fineTunes">
-        /// The Signature Models to apply to the generation, as a JSON array of up to<br/>
-        /// 14 items, each with its own `strength` (default 1). Each must be a<br/>
-        /// finalized Signature Model. They are applied in the order listed, so the same<br/>
-        /// Signature Models in a different order give different audio. If any Signature Model<br/>
-        /// can't be used, the whole request fails. Each Signature Model adds 2 credits to the<br/>
-        /// generation.<br/>
-        /// Example: [{"id":"00000000-0000-0000-0000-000000000000","strength":0.8}, {"id":"11111111-1111-1111-1111-111111111111","strength":1.2}]
+        /// The Signature Models to apply to the generation: one form field holding a JSON<br/>
+        /// array of 1 to 14 items, such as<br/>
+        /// `[{"id": "&lt;Signature Model ID&gt;", "strength": 0.8}]`. Each item has the `id`<br/>
+        /// of a finalized Signature Model and an optional `strength` from 0 to 2 (default<br/>
+        /// 1). Each ID can appear only once. They are applied in the order listed, so the same Signature Models in a<br/>
+        /// different order give different audio. If any Signature Model can't be used, the<br/>
+        /// whole request fails. Each Signature Model adds 2 credits to the generation.<br/>
+        /// Example: [{"id":"00000000-0000-0000-0000-000000000000","strength":0.8},{"id":"11111111-1111-1111-1111-111111111111","strength":1.2}]
         /// </param>
         /// <param name="requestOptions">Per-request overrides such as headers, query parameters, timeout, retries, and response buffering.</param>
         /// <param name="cancellationToken">The token to cancel the operation with</param>
@@ -960,7 +998,7 @@ namespace StabilityAI
             int? steps = default,
             double? cfgScale = default,
             global::StabilityAI.CreateAudioStableAudioTextToAudioRequestOutputFormat? outputFormat = default,
-            global::System.Collections.Generic.IList<global::StabilityAI.CreateAudioStableAudioTextToAudioRequestFineTune>? fineTunes = default,
+            string? fineTunes = default,
             global::StabilityAI.AutoSDKRequestOptions? requestOptions = default,
             global::System.Threading.CancellationToken cancellationToken = default)
         {

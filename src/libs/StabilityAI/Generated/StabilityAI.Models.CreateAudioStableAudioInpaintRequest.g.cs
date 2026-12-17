@@ -76,21 +76,22 @@ namespace StabilityAI
         public double? MaskEnd { get; set; }
 
         /// <summary>
-        /// The Signature Models to apply to the generation, as a JSON array of up to<br/>
-        /// 14 items, each with its own `strength` (default 1). Each must be a<br/>
-        /// finalized Signature Model. They are applied in the order listed, so the same<br/>
-        /// Signature Models in a different order give different audio. If any Signature Model<br/>
-        /// can't be used, the whole request fails. Each Signature Model adds 2 credits to the<br/>
-        /// generation.<br/>
+        /// The Signature Models to apply to the generation: one form field holding a JSON<br/>
+        /// array of 1 to 14 items, such as<br/>
+        /// `[{"id": "&lt;Signature Model ID&gt;", "strength": 0.8}]`. Each item has the `id`<br/>
+        /// of a finalized Signature Model and an optional `strength` from 0 to 2 (default<br/>
+        /// 1). Each ID can appear only once. They are applied in the order listed, so the same Signature Models in a<br/>
+        /// different order give different audio. If any Signature Model can't be used, the<br/>
+        /// whole request fails. Each Signature Model adds 2 credits to the generation.<br/>
         /// Send `fine_tunes` before `audio`: fields after the audio file are ignored.<br/>
-        /// Example: [{"id":"00000000-0000-0000-0000-000000000000","strength":0.8}, {"id":"11111111-1111-1111-1111-111111111111","strength":1.2}]
+        /// Example: [{"id":"00000000-0000-0000-0000-000000000000","strength":0.8},{"id":"11111111-1111-1111-1111-111111111111","strength":1.2}]
         /// </summary>
-        /// <example>[{"id":"00000000-0000-0000-0000-000000000000","strength":0.8}, {"id":"11111111-1111-1111-1111-111111111111","strength":1.2}]</example>
+        /// <example>[{"id":"00000000-0000-0000-0000-000000000000","strength":0.8},{"id":"11111111-1111-1111-1111-111111111111","strength":1.2}]</example>
         [global::System.Text.Json.Serialization.JsonPropertyName("fine_tunes")]
-        public global::System.Collections.Generic.IList<global::StabilityAI.CreateAudioStableAudioInpaintRequestFineTune>? FineTunes { get; set; }
+        public string? FineTunes { get; set; }
 
         /// <summary>
-        /// The audio to be used as the starting point for the generation.<br/>
+        /// The audio to be used as the starting point for the generation. Send `audio` last: fields after it are ignored.<br/>
         /// Supported Formats:<br/>
         /// - mp3<br/>
         /// - wav<br/>
@@ -104,7 +105,7 @@ namespace StabilityAI
         public required byte[] Audio { get; set; }
 
         /// <summary>
-        /// The audio to be used as the starting point for the generation.<br/>
+        /// The audio to be used as the starting point for the generation. Send `audio` last: fields after it are ignored.<br/>
         /// Supported Formats:<br/>
         /// - mp3<br/>
         /// - wav<br/>
@@ -133,7 +134,7 @@ namespace StabilityAI
         /// output audio. Complex prompts are good for adding texture and depth to the output audio.
         /// </param>
         /// <param name="audio">
-        /// The audio to be used as the starting point for the generation.<br/>
+        /// The audio to be used as the starting point for the generation. Send `audio` last: fields after it are ignored.<br/>
         /// Supported Formats:<br/>
         /// - mp3<br/>
         /// - wav<br/>
@@ -142,7 +143,7 @@ namespace StabilityAI
         /// Example: ./some/audio.mp3
         /// </param>
         /// <param name="audioname">
-        /// The audio to be used as the starting point for the generation.<br/>
+        /// The audio to be used as the starting point for the generation. Send `audio` last: fields after it are ignored.<br/>
         /// Supported Formats:<br/>
         /// - mp3<br/>
         /// - wav<br/>
@@ -182,14 +183,15 @@ namespace StabilityAI
         /// Default Value: 380
         /// </param>
         /// <param name="fineTunes">
-        /// The Signature Models to apply to the generation, as a JSON array of up to<br/>
-        /// 14 items, each with its own `strength` (default 1). Each must be a<br/>
-        /// finalized Signature Model. They are applied in the order listed, so the same<br/>
-        /// Signature Models in a different order give different audio. If any Signature Model<br/>
-        /// can't be used, the whole request fails. Each Signature Model adds 2 credits to the<br/>
-        /// generation.<br/>
+        /// The Signature Models to apply to the generation: one form field holding a JSON<br/>
+        /// array of 1 to 14 items, such as<br/>
+        /// `[{"id": "&lt;Signature Model ID&gt;", "strength": 0.8}]`. Each item has the `id`<br/>
+        /// of a finalized Signature Model and an optional `strength` from 0 to 2 (default<br/>
+        /// 1). Each ID can appear only once. They are applied in the order listed, so the same Signature Models in a<br/>
+        /// different order give different audio. If any Signature Model can't be used, the<br/>
+        /// whole request fails. Each Signature Model adds 2 credits to the generation.<br/>
         /// Send `fine_tunes` before `audio`: fields after the audio file are ignored.<br/>
-        /// Example: [{"id":"00000000-0000-0000-0000-000000000000","strength":0.8}, {"id":"11111111-1111-1111-1111-111111111111","strength":1.2}]
+        /// Example: [{"id":"00000000-0000-0000-0000-000000000000","strength":0.8},{"id":"11111111-1111-1111-1111-111111111111","strength":1.2}]
         /// </param>
 #if NET7_0_OR_GREATER
         [global::System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
@@ -206,7 +208,7 @@ namespace StabilityAI
             global::StabilityAI.CreateAudioStableAudioInpaintRequestOutputFormat? outputFormat,
             double? maskStart,
             double? maskEnd,
-            global::System.Collections.Generic.IList<global::StabilityAI.CreateAudioStableAudioInpaintRequestFineTune>? fineTunes)
+            string? fineTunes)
         {
             this.Prompt = prompt ?? throw new global::System.ArgumentNullException(nameof(prompt));
             this.Model = model;

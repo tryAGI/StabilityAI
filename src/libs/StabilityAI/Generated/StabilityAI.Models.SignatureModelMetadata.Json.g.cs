@@ -2,7 +2,7 @@
 
 namespace StabilityAI
 {
-    public sealed partial class CreateAudioStableAudioTextToAudioRequestFineTune
+    public sealed partial class SignatureModelMetadata
     {
         /// <summary>
         /// Serializes the current instance to a JSON string using the provided JsonSerializerContext.
@@ -47,20 +47,20 @@ namespace StabilityAI
         /// <summary>
         /// Deserializes a JSON string using the provided JsonSerializerContext.
         /// </summary>
-        public static global::StabilityAI.CreateAudioStableAudioTextToAudioRequestFineTune? FromJson(
+        public static global::StabilityAI.SignatureModelMetadata? FromJson(
             string json,
             global::System.Text.Json.Serialization.JsonSerializerContext jsonSerializerContext)
         {
             return global::System.Text.Json.JsonSerializer.Deserialize(
                 json,
-                typeof(global::StabilityAI.CreateAudioStableAudioTextToAudioRequestFineTune),
-                jsonSerializerContext) as global::StabilityAI.CreateAudioStableAudioTextToAudioRequestFineTune;
+                typeof(global::StabilityAI.SignatureModelMetadata),
+                jsonSerializerContext) as global::StabilityAI.SignatureModelMetadata;
         }
 
         /// <summary>
         /// Deserializes a JSON string using the generated default JsonSerializerContext.
         /// </summary>
-        public static global::StabilityAI.CreateAudioStableAudioTextToAudioRequestFineTune? FromJson(
+        public static global::StabilityAI.SignatureModelMetadata? FromJson(
             string json)
         {
             return FromJson(
@@ -75,7 +75,7 @@ namespace StabilityAI
         [global::System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved.")]
         [global::System.Diagnostics.CodeAnalysis.RequiresDynamicCode("JSON serialization and deserialization might require types that cannot be statically analyzed and might need runtime code generation. Use System.Text.Json source generation for native AOT applications.")]
 #endif
-        public static global::StabilityAI.CreateAudioStableAudioTextToAudioRequestFineTune? FromJson(
+        public static global::StabilityAI.SignatureModelMetadata? FromJson(
             string json,
             global::System.Text.Json.JsonSerializerOptions? jsonSerializerOptions = null)
         {
@@ -86,7 +86,7 @@ namespace StabilityAI
                     global::StabilityAI.SourceGenerationContext.Default);
             }
 
-            return global::System.Text.Json.JsonSerializer.Deserialize<global::StabilityAI.CreateAudioStableAudioTextToAudioRequestFineTune>(
+            return global::System.Text.Json.JsonSerializer.Deserialize<global::StabilityAI.SignatureModelMetadata>(
                 json,
                 jsonSerializerOptions);
         }
@@ -94,20 +94,20 @@ namespace StabilityAI
         /// <summary>
         /// Deserializes a JSON stream using the provided JsonSerializerContext.
         /// </summary>
-        public static async global::System.Threading.Tasks.ValueTask<global::StabilityAI.CreateAudioStableAudioTextToAudioRequestFineTune?> FromJsonStreamAsync(
+        public static async global::System.Threading.Tasks.ValueTask<global::StabilityAI.SignatureModelMetadata?> FromJsonStreamAsync(
             global::System.IO.Stream jsonStream,
             global::System.Text.Json.Serialization.JsonSerializerContext jsonSerializerContext)
         {
             return (await global::System.Text.Json.JsonSerializer.DeserializeAsync(
                 jsonStream,
-                typeof(global::StabilityAI.CreateAudioStableAudioTextToAudioRequestFineTune),
-                jsonSerializerContext).ConfigureAwait(false)) as global::StabilityAI.CreateAudioStableAudioTextToAudioRequestFineTune;
+                typeof(global::StabilityAI.SignatureModelMetadata),
+                jsonSerializerContext).ConfigureAwait(false)) as global::StabilityAI.SignatureModelMetadata;
         }
 
         /// <summary>
         /// Deserializes a JSON stream using the generated default JsonSerializerContext.
         /// </summary>
-        public static global::System.Threading.Tasks.ValueTask<global::StabilityAI.CreateAudioStableAudioTextToAudioRequestFineTune?> FromJsonStreamAsync(
+        public static global::System.Threading.Tasks.ValueTask<global::StabilityAI.SignatureModelMetadata?> FromJsonStreamAsync(
             global::System.IO.Stream jsonStream)
         {
             return FromJsonStreamAsync(
@@ -122,7 +122,7 @@ namespace StabilityAI
         [global::System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved.")]
         [global::System.Diagnostics.CodeAnalysis.RequiresDynamicCode("JSON serialization and deserialization might require types that cannot be statically analyzed and might need runtime code generation. Use System.Text.Json source generation for native AOT applications.")]
 #endif
-        public static global::System.Threading.Tasks.ValueTask<global::StabilityAI.CreateAudioStableAudioTextToAudioRequestFineTune?> FromJsonStreamAsync(
+        public static global::System.Threading.Tasks.ValueTask<global::StabilityAI.SignatureModelMetadata?> FromJsonStreamAsync(
             global::System.IO.Stream jsonStream,
             global::System.Text.Json.JsonSerializerOptions? jsonSerializerOptions = null)
         {
@@ -133,7 +133,7 @@ namespace StabilityAI
                     global::StabilityAI.SourceGenerationContext.Default);
             }
 
-            return global::System.Text.Json.JsonSerializer.DeserializeAsync<global::StabilityAI.CreateAudioStableAudioTextToAudioRequestFineTune?>(
+            return global::System.Text.Json.JsonSerializer.DeserializeAsync<global::StabilityAI.SignatureModelMetadata?>(
                 jsonStream,
                 jsonSerializerOptions);
         }
