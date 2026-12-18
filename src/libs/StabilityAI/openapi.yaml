@@ -61,6 +61,11 @@
     {
       "name": "Audio Results",
       "description": "Fetch the results of your Stable Audio 3.0 generations."
+    },
+    {
+      "name": "Fine-tuning",
+      "description": "A Signature Model is Stable Audio 3.0 fine-tuned on your own audio, so it generates in your sound.\n\nTo make one:\n\n1. **Create** a Signature Model. It starts as a `draft`.\n2. **Upload** your audio: get an upload URL for each file, then upload the files.\n3. **Profile** the dataset. The profiler checks every file and reports anything that would stop training.\n4. **Train.** Training saves a series of checkpoints, each with audio samples made from your sample prompts.\n5. **Finalize** with the checkpoint that sounds best.\n\nGet the Signature Model to follow its progress. While it's profiling or training, the response's `Retry-After` header says how many seconds to wait before checking again.",
+      "x-displayName": "Signature Models"
     }
   ],
   "paths": {
@@ -5289,6 +5294,1425 @@
           }
         }
       }
+    },
+    "/v2/fine-tuning": {
+      "get": {
+        "tags": [
+          "Fine-tuning"
+        ],
+        "operationId": "listFineTunes",
+        "summary": "List Signature Models",
+        "description": "Lists your Signature Models, newest first, one page at a time. Filter with `status` and `profile_status`.\n\nTo get the next page, pass `next_cursor` back as `cursor` with the same filters. A page can hold fewer than `limit` Signature Models even when more follow, so keep going until `next_cursor` is `null`.\n\nAn unknown query parameter is a `400` `bad_request`. A cursor that's malformed or no longer valid is a `400` `invalid_cursor`; list again without one.\n\nWhile any Signature Model on the page is `profiling` or `training`, the response includes `Retry-After`: the seconds to wait before checking again.",
+        "x-codeSamples": [],
+        "x-launchDarklyEnableFlag": "allow-access-lora-training-api",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(draft|profiling|training|awaiting_selection|finalized|failed|cancelled|expired)(,(draft|profiling|training|awaiting_selection|finalized|failed|cancelled|expired))*$",
+              "description": "Only Signature Models in these statuses: one or more of `draft`, `profiling`, `training`, `awaiting_selection`, `finalized`, `failed`, `cancelled`, `expired`, separated by commas, such as `draft,profiling`. Send `status` once.",
+              "example": "draft,profiling"
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "running",
+                "passed",
+                "blocked",
+                "failed",
+                "stale"
+              ],
+              "description": "Only Signature Models whose `profile_status` is this value.",
+              "example": "passed"
+            },
+            "required": false,
+            "name": "profile_status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "description": "The most Signature Models a page holds, from 1 to 100. Defaults to 20.",
+              "example": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "The `next_cursor` from the previous page, unchanged. Send the same filters with it. Leave it out to start from the newest Signature Model."
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of Signature Models.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestID"
+              },
+              "retry-after": {
+                "description": "Seconds to wait before checking again: 10 while a Signature Model on the page is `profiling`, otherwise 60 while one is `training`. Absent when none is.",
+                "schema": {
+                  "type": "integer",
+                  "example": 10
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignatureModelPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "description": "The API key is missing or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "id": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+                  "name": "unauthorized",
+                  "errors": [
+                    "authorization: invalid or missing header value"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. If `Retry-After` is set, wait that many seconds before trying again.",
+            "headers": {
+              "retry-after": {
+                "description": "Seconds until the rate limit resets. May be absent.",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "id": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+                  "name": "rate_limit_exceeded",
+                  "errors": [
+                    "You have exceeded the rate limit; try again later, after the seconds in Retry-After if it is set."
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Fine-tuning"
+        ],
+        "operationId": "createFineTune",
+        "summary": "Create a Signature Model",
+        "description": "Creates a Signature Model as a `draft`. Next, get upload URLs for your training audio.\n\n`accept_terms` must be `true`. If it's missing or `false` and nothing else is wrong, the response is a `400` `terms_not_accepted`; alongside other problems, it's a `400` `bad_request`. `base_model` can't be changed later.\n\nA create that times out or returns `500` may have created the Signature Model anyway, so retrying it can make a duplicate. List your Signature Models to check before you retry.",
+        "x-codeSamples": [],
+        "x-launchDarklyEnableFlag": "allow-access-lora-training-api",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignatureModelCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new Signature Model, as a `draft`.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestID"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignatureModel"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "description": "The API key is missing or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "id": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+                  "name": "unauthorized",
+                  "errors": [
+                    "authorization: invalid or missing header value"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. If `Retry-After` is set, wait that many seconds before trying again.",
+            "headers": {
+              "retry-after": {
+                "description": "Seconds until the rate limit resets. May be absent.",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "id": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+                  "name": "rate_limit_exceeded",
+                  "errors": [
+                    "You have exceeded the rate limit; try again later, after the seconds in Retry-After if it is set."
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/v2/fine-tuning/{id}": {
+      "get": {
+        "tags": [
+          "Fine-tuning"
+        ],
+        "operationId": "getFineTune",
+        "summary": "Get a Signature Model",
+        "description": "Returns the Signature Model, with its latest profile and the checkpoints of its latest training run. Use it to check progress while the Signature Model is `profiling` or `training`: those responses include `Retry-After`, the seconds to wait before checking again.\n\nSample links expire. Get the Signature Model again for new ones.",
+        "x-codeSamples": [],
+        "x-launchDarklyEnableFlag": "allow-access-lora-training-api",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "The Signature Model's ID.",
+              "example": "0b6f3c1e-8a4d-4c1f-9d61-2f7a4c1e0b6f"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The Signature Model.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestID"
+              },
+              "retry-after": {
+                "description": "Seconds to wait before checking again. Set while the Signature Model is `profiling` or `training`.",
+                "schema": {
+                  "type": "integer",
+                  "example": 10
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignatureModel"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "description": "The API key is missing or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "id": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+                  "name": "unauthorized",
+                  "errors": [
+                    "authorization: invalid or missing header value"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No Signature Model has this ID. It may have been deleted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "id": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+                  "name": "fine_tune_not_found",
+                  "errors": [
+                    "id: no Signature Model has this ID"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. If `Retry-After` is set, wait that many seconds before trying again.",
+            "headers": {
+              "retry-after": {
+                "description": "Seconds until the rate limit resets. May be absent.",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "id": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+                  "name": "rate_limit_exceeded",
+                  "errors": [
+                    "You have exceeded the rate limit; try again later, after the seconds in Retry-After if it is set."
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Fine-tuning"
+        ],
+        "operationId": "updateFineTune",
+        "summary": "Update a Signature Model",
+        "description": "Changes a Signature Model's `name`, `description`, `metadata` or `sample_prompts`. The first three can change in any status but `expired`, even during training. `sample_prompts` can only change while it's a `draft`. `base_model` can't be changed.",
+        "x-codeSamples": [],
+        "x-launchDarklyEnableFlag": "allow-access-lora-training-api",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "The Signature Model's ID.",
+              "example": "0b6f3c1e-8a4d-4c1f-9d61-2f7a4c1e0b6f"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignatureModelUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated Signature Model.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestID"
+              },
+              "retry-after": {
+                "description": "Seconds to wait before checking again. Set while the Signature Model is `profiling` or `training`.",
+                "schema": {
+                  "type": "integer",
+                  "example": 10
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignatureModel"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "description": "The API key is missing or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "id": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+                  "name": "unauthorized",
+                  "errors": [
+                    "authorization: invalid or missing header value"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No Signature Model has this ID. It may have been deleted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "id": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+                  "name": "fine_tune_not_found",
+                  "errors": [
+                    "id: no Signature Model has this ID"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`invalid_state`: you sent `sample_prompts`, but the Signature Model isn't a `draft`. `fine_tune_expired`: the Signature Model expired; create a new one. More `409` codes may be added, so handle codes you don't recognize, and show their `errors`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "invalid_state": {
+                    "value": {
+                      "id": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+                      "name": "invalid_state",
+                      "errors": [
+                        "sample_prompts: can only change while the Signature Model is a draft"
+                      ]
+                    }
+                  },
+                  "fine_tune_expired": {
+                    "value": {
+                      "id": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+                      "name": "fine_tune_expired",
+                      "errors": [
+                        "id: the Signature Model expired and its training data was deleted; create a new Signature Model"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. If `Retry-After` is set, wait that many seconds before trying again.",
+            "headers": {
+              "retry-after": {
+                "description": "Seconds until the rate limit resets. May be absent.",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "id": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+                  "name": "rate_limit_exceeded",
+                  "errors": [
+                    "You have exceeded the rate limit; try again later, after the seconds in Retry-After if it is set."
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Fine-tuning"
+        ],
+        "operationId": "deleteFineTune",
+        "summary": "Delete a Signature Model",
+        "description": "Permanently deletes the Signature Model, with its training runs and checkpoints. Afterwards, requests for it return `404`. A Signature Model can't be deleted while it's `training`; cancel training first.\n\nIf a delete returns `500` and you retry, the retry can return `404`: the first delete may have gone through.",
+        "x-codeSamples": [],
+        "x-launchDarklyEnableFlag": "allow-access-lora-training-api",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "The Signature Model's ID.",
+              "example": "0b6f3c1e-8a4d-4c1f-9d61-2f7a4c1e0b6f"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The Signature Model was deleted.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestID"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "description": "The API key is missing or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "id": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+                  "name": "unauthorized",
+                  "errors": [
+                    "authorization: invalid or missing header value"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No Signature Model has this ID. It may have been deleted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "id": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+                  "name": "fine_tune_not_found",
+                  "errors": [
+                    "id: no Signature Model has this ID"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`invalid_state`: the Signature Model is training. Cancel training first. More `409` codes may be added, so handle codes you don't recognize, and show their `errors`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "id": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+                  "name": "invalid_state",
+                  "errors": [
+                    "id: the Signature Model is training; cancel training first"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. If `Retry-After` is set, wait that many seconds before trying again.",
+            "headers": {
+              "retry-after": {
+                "description": "Seconds until the rate limit resets. May be absent.",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "id": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+                  "name": "rate_limit_exceeded",
+                  "errors": [
+                    "You have exceeded the rate limit; try again later, after the seconds in Retry-After if it is set."
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/v2/fine-tuning/{id}/uploads": {
+      "post": {
+        "tags": [
+          "Fine-tuning"
+        ],
+        "operationId": "createFineTuneUploads",
+        "summary": "Get upload URLs for training data",
+        "description": "Returns an upload URL for each file. Upload each file with a single `PUT` of the whole file, sending the `headers` given. `content-length` must equal the file's `size_bytes`, so chunked or streamed uploads don't work, and an upload of any other size is refused with `403`. The URLs work for an hour. Uploading a file with the same name again replaces it.\n\nOnce every file is uploaded, profile the Signature Model. After any successful request here, profile again before training, even if you upload nothing.\n\nWorks while the Signature Model is a `draft`. A `failed` or `cancelled` one goes back to `draft` first, even if the files are then refused, and so does one that has been `profiling` for over an hour.",
+        "x-codeSamples": [],
+        "x-launchDarklyEnableFlag": "allow-access-lora-training-api",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "The Signature Model's ID.",
+              "example": "0b6f3c1e-8a4d-4c1f-9d61-2f7a4c1e0b6f"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignatureModelUploadsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The upload URLs.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestID"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignatureModelUploads"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "description": "The API key is missing or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "id": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+                  "name": "unauthorized",
+                  "errors": [
+                    "authorization: invalid or missing header value"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No Signature Model has this ID. It may have been deleted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "id": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+                  "name": "fine_tune_not_found",
+                  "errors": [
+                    "id: no Signature Model has this ID"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`invalid_state`: the Signature Model is `training`, `awaiting_selection` or `finalized`, or has been `profiling` for less than an hour. `fine_tune_expired`: the Signature Model expired; create a new one. More `409` codes may be added, so handle codes you don't recognize, and show their `errors`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "invalid_state": {
+                    "value": {
+                      "id": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+                      "name": "invalid_state",
+                      "errors": [
+                        "id: training data can only change while the Signature Model is a draft, failed or cancelled, or has been profiling for over an hour"
+                      ]
+                    }
+                  },
+                  "fine_tune_expired": {
+                    "value": {
+                      "id": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+                      "name": "fine_tune_expired",
+                      "errors": [
+                        "id: the Signature Model expired and its training data was deleted; create a new Signature Model"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. If `Retry-After` is set, wait that many seconds before trying again.",
+            "headers": {
+              "retry-after": {
+                "description": "Seconds until the rate limit resets. May be absent.",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "id": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+                  "name": "rate_limit_exceeded",
+                  "errors": [
+                    "You have exceeded the rate limit; try again later, after the seconds in Retry-After if it is set."
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/v2/fine-tuning/{id}/profile": {
+      "post": {
+        "tags": [
+          "Fine-tuning"
+        ],
+        "operationId": "profileFineTune",
+        "summary": "Profile the dataset",
+        "description": "Sets the dataset to exactly the files listed, then checks it. Profiling isn't charged.\n\nThe profiler checks each file's format and length. The Signature Model is `profiling` until it finishes, then back to `draft`, with the dataset's totals in `profile.summary`, any `issues` and `warnings`, and `profile.status`:\n\n- `passed`: the dataset is ready to train.\n- `blocked`: fix what `profile.issues` lists (upload replacements, or leave files out), then profile again.\n- `failed`: something went wrong on our end; profile again.\n\nIf a listed file was never uploaded, the response is a `400` `dataset_files_missing` and nothing is profiled. `details.filenames` names up to 100 of the missing files, and `details.missing_count` counts them all.\n\nWorks while the Signature Model is a `draft`. A `failed` or `cancelled` one goes back to `draft` first, even if the files are then refused. If one has been `profiling` for over an hour, profile again: the stuck profile is dropped and a new one starts.\n\nSend one profile request at a time. If two overlap, one may profile the other's files. A `500` may mean profiling started anyway, in which case a retry returns `409`; get the Signature Model to check.",
+        "x-codeSamples": [],
+        "x-launchDarklyEnableFlag": "allow-access-lora-training-api",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "The Signature Model's ID.",
+              "example": "0b6f3c1e-8a4d-4c1f-9d61-2f7a4c1e0b6f"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignatureModelProfileRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Profiling started. Returns the Signature Model, now `profiling`.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestID"
+              },
+              "retry-after": {
+                "description": "Seconds to wait before checking the Signature Model.",
+                "schema": {
+                  "type": "integer",
+                  "example": 10
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignatureModel"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`bad_request`: something in the request is invalid; see `errors`. `dataset_files_missing`: some of the files listed were never uploaded; see `details`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "bad_request": {
+                    "value": {
+                      "id": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+                      "name": "bad_request",
+                      "errors": [
+                        "files: must contain at most 250 items"
+                      ]
+                    }
+                  },
+                  "dataset_files_missing": {
+                    "value": {
+                      "id": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+                      "name": "dataset_files_missing",
+                      "errors": [
+                        "files: 2 of the files listed were never uploaded; see details.filenames"
+                      ],
+                      "details": {
+                        "filenames": [
+                          "stinger_07.wav",
+                          "stinger_12.wav"
+                        ],
+                        "missing_count": 2
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "id": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+                  "name": "unauthorized",
+                  "errors": [
+                    "authorization: invalid or missing header value"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No Signature Model has this ID. It may have been deleted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "id": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+                  "name": "fine_tune_not_found",
+                  "errors": [
+                    "id: no Signature Model has this ID"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`invalid_state`: the Signature Model is `training`, `awaiting_selection` or `finalized`, or has been `profiling` for less than an hour, or another upload or profile request changed its training data while profiling was starting. `fine_tune_expired`: the Signature Model expired; create a new one. More `409` codes may be added, so handle codes you don't recognize, and show their `errors`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "invalid_state": {
+                    "value": {
+                      "id": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+                      "name": "invalid_state",
+                      "errors": [
+                        "id: training data can only change while the Signature Model is a draft, failed or cancelled, or has been profiling for over an hour"
+                      ]
+                    }
+                  },
+                  "fine_tune_expired": {
+                    "value": {
+                      "id": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+                      "name": "fine_tune_expired",
+                      "errors": [
+                        "id: the Signature Model expired and its training data was deleted; create a new Signature Model"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. If `Retry-After` is set, wait that many seconds before trying again.",
+            "headers": {
+              "retry-after": {
+                "description": "Seconds until the rate limit resets. May be absent.",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "id": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+                  "name": "rate_limit_exceeded",
+                  "errors": [
+                    "You have exceeded the rate limit; try again later, after the seconds in Retry-After if it is set."
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/v2/fine-tuning/{id}/train": {
+      "post": {
+        "tags": [
+          "Fine-tuning"
+        ],
+        "operationId": "trainFineTune",
+        "summary": "Train a Signature Model",
+        "description": "Starts training on the dataset from the Signature Model's latest profile. Training settings are chosen for you from that profile.\n\nThe profile must have `passed`. If it's stale, blocked or failed, or there's no profile yet, the response is a `409` `profile_required`; profile the Signature Model again.\n\nWorks while the Signature Model is a `draft`, `failed` or `cancelled`. One that's `awaiting_selection` is refused: finalize it to keep a checkpoint, or create a new Signature Model.\n\nThe Signature Model is `training` until the run ends. It then moves to `awaiting_selection` with `checkpoints` to compare, to `failed`, or to `cancelled` if you cancelled it. Check on it at the `Retry-After` interval.\n\nOnce the Signature Model is `awaiting_selection`, finalize it by its `expires_at`, 7 days after the run ends. Soon after that, it expires and its checkpoints are deleted.\n\nA `500` may mean training started anyway, in which case a retry returns `409`; get the Signature Model to check.\n\nTraining is priced by the number of tracks in the dataset: 300 credits for up to 50, 400 for up to 100, and 600 for up to 250. Your balance is checked before the run starts, and a `402` starts nothing. You're charged when the run succeeds, or when you cancel it more than 5 minutes after training started (`training_run.started_at`). A run that fails, or that you cancel sooner, isn't charged.",
+        "x-codeSamples": [],
+        "x-launchDarklyEnableFlag": "allow-access-lora-training-api",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "The Signature Model's ID.",
+              "example": "0b6f3c1e-8a4d-4c1f-9d61-2f7a4c1e0b6f"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Training started. Returns the Signature Model, normally `training`.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestID"
+              },
+              "retry-after": {
+                "description": "Seconds to wait before checking the Signature Model. Set while it's `training`.",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignatureModel"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "description": "The API key is missing or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "id": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+                  "name": "unauthorized",
+                  "errors": [
+                    "authorization: invalid or missing header value"
+                  ]
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Your balance doesn't cover the run. Nothing was started.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "id": "a3f1c9e2b7d84e6f9c0b1a2d3e4f5a6b",
+                  "name": "payment_required",
+                  "errors": [
+                    "You lack sufficient credits to make this request.  Please purchase more credits at https://platform.stability.ai/dashboard/billing and try again."
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`forbidden`: your account can't be charged right now. Nothing was started.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "id": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+                  "name": "forbidden",
+                  "errors": [
+                    "Your account can't be charged right now."
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No Signature Model has this ID. It may have been deleted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "id": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+                  "name": "fine_tune_not_found",
+                  "errors": [
+                    "id: no Signature Model has this ID"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`invalid_state`: the Signature Model is `profiling`, `training`, `awaiting_selection` or `finalized`. `profile_required`: the profile hasn't `passed`; profile the Signature Model again. `fine_tune_expired`: the Signature Model expired; create a new one. More `409` codes may be added, so handle codes you don't recognize, and show their `errors`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "invalid_state": {
+                    "value": {
+                      "id": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+                      "name": "invalid_state",
+                      "errors": [
+                        "id: only a draft, failed or cancelled Signature Model can be trained"
+                      ]
+                    }
+                  },
+                  "profile_required": {
+                    "value": {
+                      "id": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+                      "name": "profile_required",
+                      "errors": [
+                        "id: training needs a profile that passed; profile the Signature Model again, then check profile.status and profile.issues"
+                      ]
+                    }
+                  },
+                  "fine_tune_expired": {
+                    "value": {
+                      "id": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+                      "name": "fine_tune_expired",
+                      "errors": [
+                        "id: the Signature Model expired and its training data was deleted; create a new Signature Model"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. If `Retry-After` is set, wait that many seconds before trying again.",
+            "headers": {
+              "retry-after": {
+                "description": "Seconds until the rate limit resets. May be absent.",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "id": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+                  "name": "rate_limit_exceeded",
+                  "errors": [
+                    "You have exceeded the rate limit; try again later, after the seconds in Retry-After if it is set."
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/v2/fine-tuning/{id}/cancel": {
+      "post": {
+        "tags": [
+          "Fine-tuning"
+        ],
+        "operationId": "cancelFineTune",
+        "summary": "Cancel training",
+        "description": "Stops the Signature Model's training run and moves it to `cancelled`. Only a Signature Model that's `training` can be cancelled. Afterwards you can train it again, or upload new files and profile again.\n\nCancelling more than 5 minutes after training starts (`training_run.started_at`) is charged in full, as a finished run is. Cancelling sooner, or while `training_run.started_at` is still `null`, isn't charged.\n\nA `500` may mean training was cancelled anyway, in which case a retry returns `409`; get the Signature Model to check.",
+        "x-codeSamples": [],
+        "x-launchDarklyEnableFlag": "allow-access-lora-training-api",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "The Signature Model's ID.",
+              "example": "0b6f3c1e-8a4d-4c1f-9d61-2f7a4c1e0b6f"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The cancelled Signature Model.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestID"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignatureModel"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "description": "The API key is missing or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "id": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+                  "name": "unauthorized",
+                  "errors": [
+                    "authorization: invalid or missing header value"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No Signature Model has this ID. It may have been deleted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "id": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+                  "name": "fine_tune_not_found",
+                  "errors": [
+                    "id: no Signature Model has this ID"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`invalid_state`: the Signature Model isn't `training`. `fine_tune_expired`: the Signature Model expired; create a new one. More `409` codes may be added, so handle codes you don't recognize, and show their `errors`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "invalid_state": {
+                    "value": {
+                      "id": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+                      "name": "invalid_state",
+                      "errors": [
+                        "id: only a Signature Model that's training can be cancelled"
+                      ]
+                    }
+                  },
+                  "fine_tune_expired": {
+                    "value": {
+                      "id": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+                      "name": "fine_tune_expired",
+                      "errors": [
+                        "id: the Signature Model expired and its training data was deleted; create a new Signature Model"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. If `Retry-After` is set, wait that many seconds before trying again.",
+            "headers": {
+              "retry-after": {
+                "description": "Seconds until the rate limit resets. May be absent.",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "id": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+                  "name": "rate_limit_exceeded",
+                  "errors": [
+                    "You have exceeded the rate limit; try again later, after the seconds in Retry-After if it is set."
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/v2/fine-tuning/{id}/finalize": {
+      "post": {
+        "tags": [
+          "Fine-tuning"
+        ],
+        "operationId": "finalizeFineTune",
+        "summary": "Finalize a Signature Model",
+        "description": "Keeps one checkpoint as the Signature Model's result and makes it `finalized`, ready to generate with. Only a Signature Model that's `awaiting_selection` can be finalized, so you can compare every checkpoint's samples first. Finalizing isn't charged.\n\nFinalize by the Signature Model's `expires_at`, 7 days after the training run ends. Soon after that, it expires and its checkpoints are deleted.\n\nFinalizing is permanent: a finalized Signature Model can't be trained again. For a different result, create a new one. The other checkpoints and every sample are deleted soon after the `expires_at` shown while the Signature Model was `awaiting_selection`, and finalizing doesn't extend it. A finalized Signature Model shows `expires_at` as `null`, so note it before you finalize, and listen to the samples first.\n\nA `500` may mean the Signature Model was finalized anyway, in which case a retry returns `409`; get the Signature Model to check.",
+        "x-codeSamples": [],
+        "x-launchDarklyEnableFlag": "allow-access-lora-training-api",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "The Signature Model's ID.",
+              "example": "0b6f3c1e-8a4d-4c1f-9d61-2f7a4c1e0b6f"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignatureModelFinalizeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The finalized Signature Model.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestID"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignatureModel"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "description": "The API key is missing or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "id": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+                  "name": "unauthorized",
+                  "errors": [
+                    "authorization: invalid or missing header value"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No Signature Model has this ID. It may have been deleted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "id": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+                  "name": "fine_tune_not_found",
+                  "errors": [
+                    "id: no Signature Model has this ID"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`invalid_state`: the Signature Model isn't `awaiting_selection`. `fine_tune_expired`: the Signature Model expired; create a new one. More `409` codes may be added, so handle codes you don't recognize, and show their `errors`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "invalid_state": {
+                    "value": {
+                      "id": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+                      "name": "invalid_state",
+                      "errors": [
+                        "id: only a Signature Model awaiting_selection can be finalized"
+                      ]
+                    }
+                  },
+                  "fine_tune_expired": {
+                    "value": {
+                      "id": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+                      "name": "fine_tune_expired",
+                      "errors": [
+                        "id: the Signature Model expired and its training data was deleted; create a new Signature Model"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. If `Retry-After` is set, wait that many seconds before trying again.",
+            "headers": {
+              "retry-after": {
+                "description": "Seconds until the rate limit resets. May be absent.",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "id": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+                  "name": "rate_limit_exceeded",
+                  "errors": [
+                    "You have exceeded the rate limit; try again later, after the seconds in Retry-After if it is set."
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -6329,6 +7753,833 @@
         ],
         "default": "1:1",
         "description": "Controls the aspect ratio of the generated image."
+      },
+      "SignatureModelError": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "training_failed",
+              "training_timed_out",
+              "profiling_failed"
+            ],
+            "description": "`training_failed`: the training run failed. `training_timed_out`: the training run stopped responding or didn't start in time. `profiling_failed`: profiling failed on our end; profile again. New values may be added, so handle values you don't recognize."
+          },
+          "message": {
+            "type": "string",
+            "description": "A description of what went wrong that you can show to people."
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "description": "Why the last training run or profile failed. `null` when nothing failed."
+      },
+      "SignatureModelSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The Signature Model's ID.",
+            "example": "0b6f3c1e-8a4d-4c1f-9d61-2f7a4c1e0b6f"
+          },
+          "name": {
+            "type": "string",
+            "example": "Acme sonic logo"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "profiling",
+              "training",
+              "awaiting_selection",
+              "finalized",
+              "failed",
+              "cancelled",
+              "expired"
+            ],
+            "description": "Where the Signature Model is in its lifecycle. `draft`: ready for uploads and a profile. `profiling`: the profiler is checking your files. `training`: a training run is in progress. `awaiting_selection`: training finished; listen to the checkpoints and finalize one. `finalized`: done, and ready to generate with. `failed`: the training run failed; see `error`. `cancelled`: you cancelled the training run. `expired`: `expires_at` passed and its training data was deleted. New values may be added, so handle values you don't recognize."
+          },
+          "profile_status": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "running",
+              "passed",
+              "blocked",
+              "failed",
+              "stale",
+              null
+            ],
+            "description": "The result of the latest profile, the same as `profile.status`. `null` before the first profile. New values may be added, so handle values you don't recognize."
+          },
+          "progress": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "checkpoints_completed": {
+                "type": "integer"
+              },
+              "checkpoints_total": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "checkpoints_completed",
+              "checkpoints_total"
+            ],
+            "description": "How far the latest training run got, in checkpoints saved. A failed or cancelled run keeps its count. `null` before the first training run, once training succeeds (`awaiting_selection` or `finalized`; see `checkpoints` instead), after new uploads or a new profile, and once the training data is deleted."
+          },
+          "error": {
+            "$ref": "#/components/schemas/SignatureModelError"
+          },
+          "base_model": {
+            "type": "string",
+            "description": "The model this Signature Model was fine-tuned from. Only `stable-audio-3` for now; more may be added.",
+            "example": "stable-audio-3"
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Your own key-value pairs, as text, returned unchanged."
+          },
+          "selected_checkpoint_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The checkpoint you kept when you finalized. `null` until then."
+          },
+          "expires_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When the Signature Model's training data is due for deletion. Soon after this time, its training data is deleted and it becomes `expired`. Some changes, such as uploading to a failed or cancelled Signature Model, move this time later. `null` while training, once finalized, and once expired.",
+            "example": "2026-09-21T17:04:11.000Z"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the Signature Model was created.",
+            "example": "2026-09-21T17:04:11.000Z"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the Signature Model was last changed.",
+            "example": "2026-09-21T17:04:11.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "status",
+          "profile_status",
+          "progress",
+          "error",
+          "base_model",
+          "metadata",
+          "selected_checkpoint_id",
+          "expires_at",
+          "created_at",
+          "updated_at"
+        ],
+        "description": "A Signature Model as the list shows it. Get it for its profile, training times and checkpoints."
+      },
+      "SignatureModelPage": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SignatureModelSummary"
+            },
+            "description": "This page's Signature Models, newest first. A page can hold fewer than `limit` even when more follow, so rely on `next_cursor`."
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass this back unchanged as `cursor`, with the same filters, to get the next page. Don't build it yourself; its format may change. `null` on the last page.",
+            "example": "0b6f3c1e-8a4d-4c1f-9d61-2f7a4c1e0b6f"
+          }
+        },
+        "required": [
+          "data",
+          "next_cursor"
+        ],
+        "description": "A page of your Signature Models."
+      },
+      "SignatureModelFinding": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "other",
+              "too_many_files",
+              "unsupported_format",
+              "unreadable_audio",
+              "clip_too_short",
+              "dataset_too_short",
+              "clip_truncated",
+              "content_blocked"
+            ],
+            "description": "What kind of finding this is. Issues: `too_many_files`, `unsupported_format`, `unreadable_audio`, `clip_too_short`, `dataset_too_short` (too little audio in all) and `content_blocked` (the file was blocked by content screening, such as a copyrighted-music match, and can't be used for training). Warnings: `clip_truncated` (training uses only the start of the clip). `other` is a finding without a code of its own. New codes may be added, so show `message` for any code you don't recognize.",
+            "example": "clip_too_short"
+          },
+          "message": {
+            "type": "string",
+            "description": "A description of the finding that you can show to people.",
+            "example": "The clip is 5.0 s. Each clip must be at least 10 s."
+          },
+          "filename": {
+            "type": "string",
+            "description": "The file the finding is about. Absent when it's about the dataset as a whole.",
+            "example": "stinger_09.wav"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "description": "Something the profiler found in your dataset: an issue, which stops training, or a warning, which doesn't."
+      },
+      "SignatureModelProfile": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "running",
+              "passed",
+              "blocked",
+              "failed",
+              "stale"
+            ],
+            "description": "The result of the profile. `running`: the profiler is checking your files. `passed`: ready to train. `blocked`: fix what `issues` lists, then profile again. `failed`: something went wrong on our end; profile again. `stale`: files were uploaded after this profile; profile again. New values may be added, so handle values you don't recognize."
+          },
+          "profiled_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When the last successful profile started. `null` until a profile succeeds.",
+            "example": "2026-09-21T17:04:11.000Z"
+          },
+          "summary": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "file_count": {
+                "type": "integer",
+                "description": "How many files the dataset has.",
+                "example": 38
+              },
+              "total_duration_seconds": {
+                "type": "number",
+                "description": "The dataset's total length, in seconds.",
+                "example": 2710
+              }
+            },
+            "required": [
+              "file_count",
+              "total_duration_seconds"
+            ],
+            "description": "Totals for the dataset. `null` until a profile finishes."
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SignatureModelFinding"
+            },
+            "description": "Problems that stop training. Fix each one, then profile again."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SignatureModelFinding"
+            },
+            "description": "Things worth knowing about your dataset that don't stop training."
+          }
+        },
+        "required": [
+          "status",
+          "profiled_at",
+          "summary",
+          "issues",
+          "warnings"
+        ],
+        "description": "The result of the latest profile. `null` before the first."
+      },
+      "SignatureModelTrainingRun": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "queued_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the training run was queued: when you started training.",
+            "example": "2026-09-21T17:04:11.000Z"
+          },
+          "started_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When training started, after its wait in the queue. `null` while the run is still queued, and for a run that ended without starting. A cancel is charged when it comes more than 5 minutes after this time.",
+            "example": "2026-09-21T17:06:40.000Z"
+          },
+          "ended_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When the training run ended: it succeeded, failed or was cancelled. `null` while it's queued or training."
+          }
+        },
+        "required": [
+          "queued_at",
+          "started_at",
+          "ended_at"
+        ],
+        "description": "When the latest training run was queued, started and ended. `null` before the first training run, after new uploads or a new profile, and once it's `expired`."
+      },
+      "SignatureModelSample": {
+        "type": "object",
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "description": "The sample prompt this sample was made from."
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "A link to the sample's audio, which plays in a browser `<audio>` tag. It works until `url_expires_at`; get the Signature Model again for a new link."
+          },
+          "content_type": {
+            "type": "string",
+            "description": "The audio format.",
+            "example": "audio/mpeg"
+          },
+          "url_expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When `url` stops working.",
+            "example": "2026-09-21T17:04:11.000Z"
+          }
+        },
+        "required": [
+          "prompt",
+          "url",
+          "content_type",
+          "url_expires_at"
+        ],
+        "description": "Audio a checkpoint made from one of your sample prompts."
+      },
+      "SignatureModelCheckpoint": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The checkpoint's ID. Pass it to finalize to keep this checkpoint."
+          },
+          "number": {
+            "type": "integer",
+            "description": "Its place in the training run: 1 is the first checkpoint saved.",
+            "example": 1
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When training saved this checkpoint.",
+            "example": "2026-09-21T17:04:11.000Z"
+          },
+          "samples": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SignatureModelSample"
+            },
+            "description": "One sample for each sample prompt."
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "created_at",
+          "samples"
+        ],
+        "description": "A snapshot of the Signature Model saved during training. Listen to each checkpoint's samples to choose the one to keep."
+      },
+      "SignatureModel": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The Signature Model's ID.",
+            "example": "0b6f3c1e-8a4d-4c1f-9d61-2f7a4c1e0b6f"
+          },
+          "name": {
+            "type": "string",
+            "example": "Acme sonic logo"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "profiling",
+              "training",
+              "awaiting_selection",
+              "finalized",
+              "failed",
+              "cancelled",
+              "expired"
+            ],
+            "description": "Where the Signature Model is in its lifecycle. `draft`: ready for uploads and a profile. `profiling`: the profiler is checking your files. `training`: a training run is in progress. `awaiting_selection`: training finished; listen to the checkpoints and finalize one. `finalized`: done, and ready to generate with. `failed`: the training run failed; see `error`. `cancelled`: you cancelled the training run. `expired`: `expires_at` passed and its training data was deleted. New values may be added, so handle values you don't recognize."
+          },
+          "profile_status": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "running",
+              "passed",
+              "blocked",
+              "failed",
+              "stale",
+              null
+            ],
+            "description": "The result of the latest profile, the same as `profile.status`. `null` before the first profile. New values may be added, so handle values you don't recognize."
+          },
+          "progress": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "checkpoints_completed": {
+                "type": "integer"
+              },
+              "checkpoints_total": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "checkpoints_completed",
+              "checkpoints_total"
+            ],
+            "description": "How far the latest training run got, in checkpoints saved. A failed or cancelled run keeps its count. `null` before the first training run, once training succeeds (`awaiting_selection` or `finalized`; see `checkpoints` instead), after new uploads or a new profile, and once the training data is deleted."
+          },
+          "error": {
+            "$ref": "#/components/schemas/SignatureModelError"
+          },
+          "base_model": {
+            "type": "string",
+            "description": "The model this Signature Model was fine-tuned from. Only `stable-audio-3` for now; more may be added.",
+            "example": "stable-audio-3"
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Your own key-value pairs, as text, returned unchanged."
+          },
+          "selected_checkpoint_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The checkpoint you kept when you finalized. `null` until then."
+          },
+          "expires_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When the Signature Model's training data is due for deletion. Soon after this time, its training data is deleted and it becomes `expired`. Some changes, such as uploading to a failed or cancelled Signature Model, move this time later. `null` while training, once finalized, and once expired.",
+            "example": "2026-09-21T17:04:11.000Z"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the Signature Model was created.",
+            "example": "2026-09-21T17:04:11.000Z"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the Signature Model was last changed.",
+            "example": "2026-09-21T17:04:11.000Z"
+          },
+          "sample_prompts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The prompts each checkpoint makes its samples from."
+          },
+          "profile": {
+            "$ref": "#/components/schemas/SignatureModelProfile"
+          },
+          "training_run": {
+            "$ref": "#/components/schemas/SignatureModelTrainingRun"
+          },
+          "checkpoints": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SignatureModelCheckpoint"
+            },
+            "description": "The checkpoints of the latest training run, in order. Empty until training saves one."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "status",
+          "profile_status",
+          "progress",
+          "error",
+          "base_model",
+          "metadata",
+          "selected_checkpoint_id",
+          "expires_at",
+          "created_at",
+          "updated_at",
+          "sample_prompts",
+          "profile",
+          "training_run",
+          "checkpoints"
+        ],
+        "description": "A Signature Model: Stable Audio fine-tuned on your audio."
+      },
+      "SignatureModelCreateRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "description": "A name for the Signature Model.",
+            "example": "Acme sonic logo"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "A description, for your own reference.",
+            "example": "Short brand stingers, bright synth"
+          },
+          "base_model": {
+            "type": "string",
+            "enum": [
+              "stable-audio-3"
+            ],
+            "description": "The model to fine-tune. Only `stable-audio-3` for now; more may be added. Can't be changed later."
+          },
+          "sample_prompts": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            },
+            "minItems": 3,
+            "maxItems": 3,
+            "description": "Exactly 3 prompts, each up to 1000 characters. Each checkpoint makes one sample from each prompt, so you can compare checkpoints by ear.",
+            "example": [
+              "acme sonic logo, bright synth stinger, 5 seconds",
+              "acme sonic logo, acoustic guitar version",
+              "acme style ambient bed for a product video"
+            ]
+          },
+          "accept_terms": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "description": "Must be `true`. Creating a Signature Model accepts the terms at https://stability.ai/terms-of-service."
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 500
+            },
+            "description": "Your own key-value pairs, returned unchanged: up to 16, with each key and value a string of up to 500 characters. Values must be text: send numbers, booleans, lists or objects as strings.",
+            "maxProperties": 16,
+            "propertyNames": {
+              "maxLength": 500
+            },
+            "example": {
+              "customer_ref": "campaign-42"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "base_model",
+          "sample_prompts",
+          "accept_terms"
+        ],
+        "additionalProperties": false,
+        "description": "A new Signature Model."
+      },
+      "SignatureModelUpdateRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "description": "A name for the Signature Model.",
+            "example": "Acme sonic logo"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 1000,
+            "description": "A new description, or `null` to clear it.",
+            "example": "Short brand stingers, bright synth"
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 500
+            },
+            "description": "Replaces all your key-value pairs: up to 16, with each key and value a string of up to 500 characters. Values must be text. `{}` clears them.",
+            "maxProperties": 16,
+            "propertyNames": {
+              "maxLength": 500
+            },
+            "example": {
+              "customer_ref": "campaign-42"
+            }
+          },
+          "sample_prompts": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            },
+            "minItems": 3,
+            "maxItems": 3,
+            "description": "Can only change while the Signature Model is a `draft`.",
+            "example": [
+              "acme sonic logo, bright synth stinger, 5 seconds",
+              "acme sonic logo, acoustic guitar version",
+              "acme style ambient bed for a product video"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "description": "The fields to change. Fields you leave out stay as they are."
+      },
+      "SignatureModelUpload": {
+        "type": "object",
+        "properties": {
+          "filename": {
+            "type": "string",
+            "description": "The filename, as sent."
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "PUT"
+            ],
+            "description": "The HTTP method to upload with."
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Where to upload the file."
+          },
+          "headers": {
+            "type": "object",
+            "properties": {
+              "content-length": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "content-length"
+            ],
+            "description": "Headers to send with the upload, exactly as given."
+          },
+          "url_expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the URL stops working.",
+            "example": "2026-09-21T18:04:11.000Z"
+          }
+        },
+        "required": [
+          "filename",
+          "method",
+          "url",
+          "headers",
+          "url_expires_at"
+        ],
+        "description": "Where and how to upload one file."
+      },
+      "SignatureModelUploads": {
+        "type": "object",
+        "properties": {
+          "uploads": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SignatureModelUpload"
+            },
+            "description": "One for each file, in the order you sent them."
+          }
+        },
+        "required": [
+          "uploads"
+        ],
+        "description": "An upload URL for each file."
+      },
+      "SignatureModelUploadsRequest": {
+        "type": "object",
+        "properties": {
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "filename": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255,
+                  "description": "A plain file name ending in `.wav`, `.mp3` or `.flac`, with no slashes. It can't be `.` or `..`, and names can't repeat in one request. A name that breaks these rules is a `400` `bad_request`. Use the same name when you profile.",
+                  "example": "stinger_01.wav"
+                },
+                "size_bytes": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 157286400,
+                  "description": "The file's exact size in bytes. Its upload URL accepts only a file of this size.",
+                  "example": 1843200
+                }
+              },
+              "required": [
+                "filename",
+                "size_bytes"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "Up to 100 files. For more, send more requests."
+          }
+        },
+        "required": [
+          "files"
+        ],
+        "additionalProperties": false,
+        "description": "The files to upload."
+      },
+      "SignatureModelProfileRequest": {
+        "type": "object",
+        "properties": {
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "filename": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255,
+                  "description": "A file uploaded to this Signature Model, by the name you uploaded it with.",
+                  "example": "stinger_01.wav"
+                },
+                "caption": {
+                  "type": "string",
+                  "maxLength": 1000,
+                  "description": "Optional: a description of the file, up to 1000 characters. Without captions, the Signature Model applies its sound to every prompt. To control it with a trigger word instead, start every caption with the same word, and use that word in your prompts.",
+                  "example": "acmelogo, bright synth stinger"
+                }
+              },
+              "required": [
+                "filename"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 250,
+            "description": "The dataset to train on: exactly these files, and no other uploaded files. Up to 250."
+          }
+        },
+        "required": [
+          "files"
+        ],
+        "additionalProperties": false,
+        "description": "The dataset to profile."
+      },
+      "SignatureModelFinalizeRequest": {
+        "type": "object",
+        "properties": {
+          "checkpoint_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The checkpoint to keep: the `id` of one of the Signature Model's `checkpoints`.",
+            "example": "c1d2e3f4-0000-4000-8000-000000000001"
+          }
+        },
+        "required": [
+          "checkpoint_id"
+        ],
+        "additionalProperties": false,
+        "description": "The checkpoint to keep. Finalizing is permanent."
       }
     },
     "responses": {
@@ -7100,7 +9351,8 @@
       "tags": [
         "Stable Audio 2",
         "Stable Audio",
-        "Audio Results"
+        "Audio Results",
+        "Fine-tuning"
       ]
     },
     {

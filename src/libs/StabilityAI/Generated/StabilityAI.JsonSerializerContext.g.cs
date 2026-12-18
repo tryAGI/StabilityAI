@@ -79,6 +79,42 @@ namespace StabilityAI
 
             typeof(global::StabilityAI.JsonConverters.AspectRatioNullableJsonConverter),
 
+            typeof(global::StabilityAI.JsonConverters.SignatureModelErrorCodeJsonConverter),
+
+            typeof(global::StabilityAI.JsonConverters.SignatureModelErrorCodeNullableJsonConverter),
+
+            typeof(global::StabilityAI.JsonConverters.SignatureModelSummaryStatusJsonConverter),
+
+            typeof(global::StabilityAI.JsonConverters.SignatureModelSummaryStatusNullableJsonConverter),
+
+            typeof(global::StabilityAI.JsonConverters.SignatureModelSummaryProfileStatusJsonConverter),
+
+            typeof(global::StabilityAI.JsonConverters.SignatureModelSummaryProfileStatusNullableJsonConverter),
+
+            typeof(global::StabilityAI.JsonConverters.SignatureModelFindingCodeJsonConverter),
+
+            typeof(global::StabilityAI.JsonConverters.SignatureModelFindingCodeNullableJsonConverter),
+
+            typeof(global::StabilityAI.JsonConverters.SignatureModelProfileStatus2JsonConverter),
+
+            typeof(global::StabilityAI.JsonConverters.SignatureModelProfileStatus2NullableJsonConverter),
+
+            typeof(global::StabilityAI.JsonConverters.SignatureModelStatusJsonConverter),
+
+            typeof(global::StabilityAI.JsonConverters.SignatureModelStatusNullableJsonConverter),
+
+            typeof(global::StabilityAI.JsonConverters.SignatureModelProfileStatusJsonConverter),
+
+            typeof(global::StabilityAI.JsonConverters.SignatureModelProfileStatusNullableJsonConverter),
+
+            typeof(global::StabilityAI.JsonConverters.SignatureModelCreateRequestBaseModelJsonConverter),
+
+            typeof(global::StabilityAI.JsonConverters.SignatureModelCreateRequestBaseModelNullableJsonConverter),
+
+            typeof(global::StabilityAI.JsonConverters.SignatureModelUploadMethodJsonConverter),
+
+            typeof(global::StabilityAI.JsonConverters.SignatureModelUploadMethodNullableJsonConverter),
+
             typeof(global::StabilityAI.JsonConverters.CreateV2alphaGenerationStableImageUpscaleRequestOutputFormatJsonConverter),
 
             typeof(global::StabilityAI.JsonConverters.CreateV2alphaGenerationStableImageUpscaleRequestOutputFormatNullableJsonConverter),
@@ -359,6 +395,10 @@ namespace StabilityAI
 
             typeof(global::StabilityAI.JsonConverters.CreateStableImageControlStyleTransferAcceptNullableJsonConverter),
 
+            typeof(global::StabilityAI.JsonConverters.ListFineTunesProfileStatusJsonConverter),
+
+            typeof(global::StabilityAI.JsonConverters.ListFineTunesProfileStatusNullableJsonConverter),
+
             typeof(global::StabilityAI.JsonConverters.GetV2alphaGenerationStableImageUpscaleResultResponseStatusJsonConverter),
 
             typeof(global::StabilityAI.JsonConverters.GetV2alphaGenerationStableImageUpscaleResultResponseStatusNullableJsonConverter),
@@ -467,6 +507,48 @@ namespace StabilityAI
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::StabilityAI.InpaintingMaskingModeRequestBodyMode), TypeInfoPropertyName = "InpaintingMaskingModeRequestBodyMode2")]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::StabilityAI.InpaintingMaskingModeRequestBodyOutputFormat), TypeInfoPropertyName = "InpaintingMaskingModeRequestBodyOutputFormat2")]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::StabilityAI.AspectRatio), TypeInfoPropertyName = "AspectRatio2")]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::StabilityAI.SignatureModelError))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::StabilityAI.SignatureModelErrorCode), TypeInfoPropertyName = "SignatureModelErrorCode2")]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::StabilityAI.SignatureModelSummary))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Guid))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::StabilityAI.SignatureModelSummaryStatus), TypeInfoPropertyName = "SignatureModelSummaryStatus2")]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::StabilityAI.SignatureModelSummaryProfileStatus), TypeInfoPropertyName = "SignatureModelSummaryProfileStatus2")]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::StabilityAI.SignatureModelSummaryProgress))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.Dictionary<string, string>))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.DateTime))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::StabilityAI.SignatureModelPage))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.IList<global::StabilityAI.SignatureModelSummary>))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::StabilityAI.SignatureModelFinding))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::StabilityAI.SignatureModelFindingCode), TypeInfoPropertyName = "SignatureModelFindingCode2")]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::StabilityAI.SignatureModelProfile))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::StabilityAI.SignatureModelProfileStatus2), TypeInfoPropertyName = "SignatureModelProfileStatus22")]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::StabilityAI.SignatureModelProfileSummary))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.IList<global::StabilityAI.SignatureModelFinding>))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::StabilityAI.SignatureModelTrainingRun))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::StabilityAI.SignatureModelSample))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::StabilityAI.SignatureModelCheckpoint))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.IList<global::StabilityAI.SignatureModelSample>))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::StabilityAI.SignatureModel))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::StabilityAI.SignatureModelStatus), TypeInfoPropertyName = "SignatureModelStatus2")]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::StabilityAI.SignatureModelProfileStatus), TypeInfoPropertyName = "SignatureModelProfileStatus2_3")]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::StabilityAI.SignatureModelProgress))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.IList<global::StabilityAI.SignatureModelCheckpoint>))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::StabilityAI.SignatureModelCreateRequest))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::StabilityAI.SignatureModelCreateRequestBaseModel), TypeInfoPropertyName = "SignatureModelCreateRequestBaseModel2")]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::StabilityAI.SignatureModelUpdateRequest))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::StabilityAI.SignatureModelUpload))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::StabilityAI.SignatureModelUploadMethod), TypeInfoPropertyName = "SignatureModelUploadMethod2")]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::StabilityAI.SignatureModelUploadHeaders))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::StabilityAI.SignatureModelUploads))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.IList<global::StabilityAI.SignatureModelUpload>))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::StabilityAI.SignatureModelUploadsRequest))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.IList<global::StabilityAI.SignatureModelUploadsRequestFile>))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::StabilityAI.SignatureModelUploadsRequestFile))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(long))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::StabilityAI.SignatureModelProfileRequest))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.IList<global::StabilityAI.SignatureModelProfileRequestFile>))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::StabilityAI.SignatureModelProfileRequestFile))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::StabilityAI.SignatureModelFinalizeRequest))]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::StabilityAI.CreateV2alphaGenerationStableImageUpscaleRequest))]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::StabilityAI.CreateV2alphaGenerationStableImageUpscaleRequestOutputFormat), TypeInfoPropertyName = "CreateV2alphaGenerationStableImageUpscaleRequestOutputFormat2")]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::StabilityAI.CreateV2alphaGenerationStableImageInpaintRequest), TypeInfoPropertyName = "CreateV2alphaGenerationStableImageInpaintRequest2")]
@@ -566,6 +648,7 @@ namespace StabilityAI
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::StabilityAI.CreateStableImageControlStructureAccept), TypeInfoPropertyName = "CreateStableImageControlStructureAccept2")]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::StabilityAI.CreateStableImageControlStyleAccept), TypeInfoPropertyName = "CreateStableImageControlStyleAccept2")]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::StabilityAI.CreateStableImageControlStyleTransferAccept), TypeInfoPropertyName = "CreateStableImageControlStyleTransferAccept2")]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::StabilityAI.ListFineTunesProfileStatus), TypeInfoPropertyName = "ListFineTunesProfileStatus2")]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.IList<global::StabilityAI.Image>))]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::StabilityAI.GetV2alphaGenerationStableImageUpscaleResultResponse))]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::StabilityAI.GetV2alphaGenerationStableImageUpscaleResultResponseStatus), TypeInfoPropertyName = "GetV2alphaGenerationStableImageUpscaleResultResponseStatus2")]
@@ -581,6 +664,13 @@ namespace StabilityAI
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.List<global::StabilityAI.TextPrompt>))]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.List<global::StabilityAI.OrganizationMembership>))]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.List<global::StabilityAI.Engine>))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.List<global::StabilityAI.SignatureModelSummary>))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.List<global::StabilityAI.SignatureModelFinding>))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.List<global::StabilityAI.SignatureModelSample>))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.List<global::StabilityAI.SignatureModelCheckpoint>))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.List<global::StabilityAI.SignatureModelUpload>))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.List<global::StabilityAI.SignatureModelUploadsRequestFile>))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.List<global::StabilityAI.SignatureModelProfileRequestFile>))]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.List<global::StabilityAI.Image>))]
     public sealed partial class SourceGenerationContext : global::System.Text.Json.Serialization.JsonSerializerContext
     {
