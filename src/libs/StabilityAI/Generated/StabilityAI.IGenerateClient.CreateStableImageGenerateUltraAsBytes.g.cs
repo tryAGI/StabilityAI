@@ -281,6 +281,66 @@ namespace StabilityAI
         /// Example: 1.2.1
         /// </param>
         /// <param name="request"></param>
+        /// <param name="destination">The buffer writer the response body is written to without materializing a byte array.</param>
+        /// <param name="requestOptions">Per-request overrides such as headers, query parameters, timeout, retries, and response buffering.</param>
+        /// <param name="cancellationToken">The token to cancel the operation with</param>
+        /// <returns>The number of bytes written to <paramref name="destination"/>.</returns>
+        /// <exception cref="global::StabilityAI.ApiException"></exception>
+        global::System.Threading.Tasks.Task<long> CreateStableImageGenerateUltraAsBytesWriteToAsync(
+
+            global::StabilityAI.CreateStableImageGenerateUltraRequest request,
+            global::System.Buffers.IBufferWriter<byte> destination,
+            global::StabilityAI.CreateStableImageGenerateUltraAccept? accept = default,
+            string? stabilityClientId = default,
+            string? stabilityClientUserId = default,
+            string? stabilityClientVersion = default,
+            global::StabilityAI.AutoSDKRequestOptions? requestOptions = default,
+            global::System.Threading.CancellationToken cancellationToken = default);
+        /// <summary>
+        /// Stable Image Ultra<br/>
+        /// Our most advanced text to image generation service, Stable Image Ultra creates the highest quality images<br/>
+        /// with unprecedented prompt understanding. Ultra excels in typography, complex compositions, dynamic lighting,<br/>
+        /// vibrant hues, and overall cohesion and structure of an art piece. Made from the most advanced models,<br/>
+        /// including Stable Diffusion 3.5, Ultra offers the best of the Stable Diffusion ecosystem.<br/>
+        /// ### How to use<br/>
+        /// Please invoke this endpoint with a `POST` request.<br/>
+        /// The headers of the request must include an API key in the `authorization` field. The body of the request must be<br/>
+        /// `multipart/form-data`.  The accept header should be set to one of the following:<br/>
+        /// - `image/*` to receive the image in the format specified by the `output_format` parameter.<br/>
+        /// - `application/json` to receive the image in the format specified by the `output_format` parameter, but encoded to base64 in a JSON response.<br/>
+        /// The only required parameter is the `prompt` field, which should contain the text prompt for the image generation.<br/>
+        /// The body of the request should include:<br/>
+        /// - `prompt` - text to generate the image from<br/>
+        /// The body may optionally include:<br/>
+        /// - `image` - the image to use as the starting point for the generation<br/>
+        /// - `strength` - controls how much influence the `image` parameter has on the output image<br/>
+        /// - `aspect_ratio` - the aspect ratio of the output image<br/>
+        /// - `negative_prompt` - keywords of what you **do not** wish to see in the output image<br/>
+        /// - `seed` - the randomness seed to use for the generation<br/>
+        /// - `output_format` - the format of the output image<br/>
+        /// &gt; **Note:** for the full list of optional parameters, please see the request schema below.<br/>
+        /// ### Output<br/>
+        /// The resolution of the generated image will be 1 megapixel. The default resolution is 1024x1024.<br/>
+        /// ### Credits<br/>
+        /// The Ultra service uses 8 credits per successful result. You will not be charged for failed results.
+        /// </summary>
+        /// <param name="accept">
+        /// Specify `image/*` to receive the bytes of the image directly. Otherwise specify `application/json` to receive the image as base64 encoded JSON.<br/>
+        /// Default Value: image/*
+        /// </param>
+        /// <param name="stabilityClientId">
+        /// The name of your application, used to help us communicate app-specific debugging or moderation issues to you.<br/>
+        /// Example: my-awesome-app
+        /// </param>
+        /// <param name="stabilityClientUserId">
+        /// A unique identifier for your end user. Used to help us communicate user-specific debugging or moderation issues to you. Feel free to obfuscate this value to protect user privacy.<br/>
+        /// Example: DiscordUser#9999
+        /// </param>
+        /// <param name="stabilityClientVersion">
+        /// The version of your application, used to help us communicate version-specific debugging or moderation issues to you.<br/>
+        /// Example: 1.2.1
+        /// </param>
+        /// <param name="request"></param>
         /// <param name="requestOptions">Per-request overrides such as headers, query parameters, timeout, retries, and response buffering.</param>
         /// <param name="cancellationToken">The token to cancel the operation with</param>
         /// <exception cref="global::StabilityAI.ApiException"></exception>
