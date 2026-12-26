@@ -1129,6 +1129,88 @@ namespace StabilityAI
         /// Default Value: image/*
         /// </param>
         /// <param name="request"></param>
+        /// <param name="destination">The buffer writer the response body is written to without materializing a byte array.</param>
+        /// <param name="requestOptions">Per-request overrides such as headers, query parameters, timeout, retries, and response buffering.</param>
+        /// <param name="cancellationToken">The token to cancel the operation with</param>
+        /// <returns>The number of bytes written to <paramref name="destination"/>.</returns>
+        /// <exception cref="global::StabilityAI.ApiException"></exception>
+        public async global::System.Threading.Tasks.Task<long> CreateV2alphaGenerationStableImageInpaintAsBytesWriteToAsync(
+
+            global::StabilityAI.CreateV2alphaGenerationStableImageInpaintRequest request,
+            global::System.Buffers.IBufferWriter<byte> destination,
+            global::StabilityAI.CreateV2alphaGenerationStableImageInpaintAccept? accept = default,
+            global::StabilityAI.AutoSDKRequestOptions? requestOptions = default,
+            global::System.Threading.CancellationToken cancellationToken = default)
+        {
+            destination = destination ?? throw new global::System.ArgumentNullException(nameof(destination));
+
+            using var __stream = await CreateV2alphaGenerationStableImageInpaintAsBytesAsStreamAsync(
+
+                request: request,
+                accept: accept,
+                requestOptions: requestOptions,
+                cancellationToken: cancellationToken
+            ).ConfigureAwait(false);
+
+            long __written = 0;
+            while (true)
+            {
+                var __memory = destination.GetMemory(8192);
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_0_OR_GREATER
+                var __read = await __stream.ReadAsync(__memory, cancellationToken).ConfigureAwait(false);
+#else
+                var __rented = global::System.Buffers.ArrayPool<byte>.Shared.Rent(__memory.Length);
+                int __read;
+                try
+                {
+                    __read = await __stream.ReadAsync(__rented, 0, __memory.Length, cancellationToken).ConfigureAwait(false);
+                    if (__read > 0)
+                    {
+                        new global::System.ReadOnlySpan<byte>(__rented, 0, __read).CopyTo(__memory.Span);
+                    }
+                }
+                finally
+                {
+                    global::System.Buffers.ArrayPool<byte>.Shared.Return(__rented);
+                }
+#endif
+                if (__read == 0)
+                {
+                    break;
+                }
+
+                destination.Advance(__read);
+                __written += __read;
+            }
+
+            return __written;
+        }
+        /// <summary>
+        /// stable-image/inpaint<br/>
+        /// Inpaint an existing image, with or without a mask, using our latest-and-greatest inpainting model.<br/>
+        /// ### Search-and-Replace Mode<br/>
+        /// This mode is ideal for individuals of all levels of skill in design. It can be used for straightforward<br/>
+        /// adjustments to images. The service will automatically mask the most appropriate object based on the contents<br/>
+        /// of the `search_prompt`, and replace it with a generated result based on the `prompt`.<br/>
+        /// **How to use:** set the `mode` parameter to `search` and provide a short description of what to<br/>
+        /// search-and-replace in the `search_prompt` parameter.<br/>
+        /// ### Mask Mode<br/>
+        /// This mode allows for precise control of generative fill tasks on an image, down to the level of<br/>
+        /// individual pixels. Design professionals can provide a `mask` for the section of the image to be replaced,<br/>
+        /// and use standard image prompting to describe the full image as it should appear after the editing.<br/>
+        /// The resulting image will incorporate all of the elements described in the `prompt`.<br/>
+        /// **How to use:** set the `mode` parameter to `mask` and either pass in an `image` with an alpha channel<br/>
+        /// or provide an explicit mask image to the `mask` parameter. If both are present the `mask` parameter will<br/>
+        /// take precedence.<br/>
+        /// ### Price<br/>
+        /// - Requests with `mode` set to `search` cost 4 cents.<br/>
+        /// - Requests with `mode` set to `mask` cost 3 cents.
+        /// </summary>
+        /// <param name="accept">
+        /// Specify `image/*` to get the image bytes directly. Otherwise specify `application/json` to receive the image as base64 encoded JSON.<br/>
+        /// Default Value: image/*
+        /// </param>
+        /// <param name="request"></param>
         /// <param name="requestOptions">Per-request overrides such as headers, query parameters, timeout, retries, and response buffering.</param>
         /// <param name="cancellationToken">The token to cancel the operation with</param>
         /// <exception cref="global::StabilityAI.ApiException"></exception>
